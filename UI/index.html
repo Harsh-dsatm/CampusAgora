@@ -1,0 +1,1987 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusConnect AI | Dashboard</title>
+    <meta name="description" content="A next-generation platform integrating AI and research tools for students.">
+    <link rel="stylesheet" href="styles.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- React & Tailwind Setup for Login -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            corePlugins: { preflight: false }, // Prevent tailwind from breaking custom Aurora CSS
+            theme: {
+                extend: {
+                    colors: {
+                        brand: { 50: '#e0f7fa', 100: '#b2ebf2', 500: '#00e5ff', 600: '#00b8d4', 700: '#0097a7' }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="dark-theme">
+    <div class="background-mesh"></div>
+
+    <div id="app-container">
+        <!-- Auth View (React Component) -->
+        <main id="view-auth" class="view section-active w-full min-h-screen flex items-center overflow-y-auto relative py-8 px-4 sm:py-12">
+            <div class="absolute inset-0 bg-slate-50 dark:bg-[#0e1e24] z-0 transition-colors duration-300" id="auth-bg-overlay"></div>
+            <div id="react-login-root" class="z-10 w-full m-auto flex justify-center"></div>
+        </main>
+
+        <!-- Main App Layout (Sidebar + Content) -->
+        <div id="app-layout" class="view" style="display: none;">
+            <aside class="sidebar glass-panel">
+                <div class="sidebar-header pt-6 pb-4">
+                    <h2 class="flex items-center gap-3 mb-2" style="margin: 0;">
+                        <div class="bg-gradient-to-r from-indigo-500 to-purple-600 text-white p-2 rounded-xl flex items-center justify-center shadow-lg">
+                            <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+                        </div>
+                        <span class="font-bold text-xl bg-gradient-to-r from-indigo-500 to-fuchsia-500 bg-clip-text text-transparent">CampusConnect AI</span>
+                    </h2>
+                </div>
+                <nav class="sidebar-nav mt-3">
+                    <button class="nav-btn" data-target="view-feed">
+                        <i data-lucide="home"></i> Home
+                    </button>
+                    <button class="nav-btn" data-target="view-profile">
+                        <i data-lucide="user"></i> Profile
+                    </button>
+                    <button class="nav-btn" data-target="view-clubs">
+                        <i data-lucide="users"></i> Clubs
+                    </button>
+                    <button class="nav-btn" data-target="view-alumni">
+                        <i data-lucide="graduation-cap"></i> Alumni Connect
+                    </button>
+                    <button class="nav-btn" data-target="view-assistant">
+                        <i data-lucide="brain"></i> AI Assistant
+                    </button>
+                    <button class="nav-btn active" data-target="view-dashboard" style="background: linear-gradient(90deg, #6366f1, #a855f7); color: white; border: none; box-shadow: 0 4px 14px rgba(168, 85, 247, 0.4); border-radius: 12px; font-weight: 600;">
+                        <i data-lucide="briefcase" style="color: white; width: 22px; height: 22px;"></i> AI Resume Reviewer
+                    </button>
+                    
+                    <div class="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mt-4 mb-2 ml-4">Account</div>
+                    <button class="nav-btn" data-target="view-settings">
+                        <i data-lucide="settings"></i> Settings
+                    </button>
+                </nav>
+                <div class="sidebar-footer pt-4 pb-6">
+                    <div class="p-3 mb-4 rounded-2xl bg-white dark:bg-[#16262d] border border-slate-100 dark:border-[#1e333b] flex items-center gap-3 shadow-sm cursor-pointer hover:shadow-md hover:border-purple-300 dark:hover:border-purple-700 transition-all duration-300">
+                        <div class="w-11 h-11 rounded-full bg-gradient-to-br from-indigo-400 to-purple-500 flex items-center justify-center font-bold text-white text-sm shadow-inner shrink-0">
+                            JS
+                        </div>
+                        <div class="flex-1 text-left overflow-hidden">
+                            <div class="font-bold text-[15px] text-slate-800 dark:text-white leading-tight truncate">John Smith</div>
+                            <div class="text-xs text-slate-500 dark:text-slate-400 font-medium truncate mt-0.5">Computer Science</div>
+                        </div>
+                    </div>
+                    <button class="nav-btn w-full flex items-center gap-2 px-4 py-3 hover:bg-slate-50 dark:hover:bg-[#1e333b] border-none bg-transparent cursor-pointer rounded-xl text-slate-700 dark:text-slate-300 font-semibold transition-colors" id="btn-logout" style="justify-content: flex-start;">
+                        <i data-lucide="log-out" class="w-5 h-5"></i> Logout
+                    </button>
+                </div>
+            </aside>
+
+            <div class="main-content">
+                <!-- Dashboard View (Repurposed as UI Resume Reviewer) -->
+                <section id="view-dashboard" class="page-view section-active p-6 sm:p-10 max-w-6xl mx-auto h-full overflow-y-auto w-full">
+                    <!-- Top Info Card -->
+                    <div class="glass-panel p-6 rounded-[24px] flex items-center gap-6 mb-8 bg-white dark:bg-[#16262d] border border-slate-100 dark:border-[#1e333b] shadow-sm w-full">
+                        <div class="w-16 h-16 rounded-[20px] bg-gradient-to-br from-[#d946ef] to-[#a855f7] flex items-center justify-center shadow-[0_4px_14px_rgba(217,70,239,0.3)] shrink-0">
+                            <i data-lucide="briefcase" class="text-white w-8 h-8"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-[22px] font-[800] text-slate-800 dark:text-white mb-1.5 leading-tight" style="margin-bottom: 4px;">AI Resume Reviewer</h2>
+                            <p class="text-[15px] font-medium text-slate-500 dark:text-slate-400 m-0">Upload your resume for an instant AI-powered ATS scan and feedback</p>
+                        </div>
+                    </div>
+
+                    <!-- STATE 1: Upload Card -->
+                    <div id="resume-upload-state" class="glass-panel p-6 sm:p-12 rounded-[32px] bg-white dark:bg-[#16262d] border border-slate-100 dark:border-[#1e333b] shadow-[0_8px_30px_rgb(0,0,0,0.04)] w-full block">
+                        <div class="border-[2px] border-dashed border-[#60a5fa] dark:border-[#3b82f6]/50 rounded-[24px] py-24 px-6 flex flex-col items-center justify-center bg-[#eff6ff]/80 dark:bg-blue-900/10 hover:bg-[#eff6ff] dark:hover:bg-blue-900/20 transition-all cursor-pointer relative" id="resume-dropzone">
+                            <input type="file" id="resume-file-input" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" accept=".pdf,.doc,.docx" />
+                            <div class="w-20 h-20 bg-[#e0e7ff] dark:bg-blue-900/40 rounded-2xl flex items-center justify-center mb-8 shadow-sm">
+                                <i data-lucide="upload" class="text-[#3b82f6] dark:text-blue-400 w-10 h-10"></i>
+                            </div>
+                            <h3 class="text-[22px] font-bold text-slate-800 dark:text-white mb-3 tracking-wide" style="margin-bottom: 12px;">Upload Your Resume</h3>
+                            <p class="text-slate-500 dark:text-slate-400 text-[15px] font-medium mb-10 text-center">Drag and drop your PDF or click to browse</p>
+                            <button class="px-10 py-4 rounded-full text-white font-[700] bg-gradient-to-r from-[#6366f1] to-[#d946ef] transition-all shadow-[0_6px_20px_rgba(168,85,247,0.4)] border-none pointer-events-none text-[16px] flex items-center gap-2">
+                                Choose File
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- STATE 2: Processing (Hidden) -->
+                    <div id="resume-processing-state" class="glass-panel p-10 rounded-[32px] bg-white dark:bg-[#16262d] border border-slate-100 dark:border-[#1e333b] shadow-sm w-full hidden flex-col items-center justify-center min-h-[400px]">
+                        <div class="relative w-24 h-24 mb-8">
+                            <div class="absolute inset-0 border-4 border-slate-100 dark:border-[#1e333b] rounded-full"></div>
+                            <div class="absolute inset-0 border-4 border-purple-500 rounded-full border-t-transparent animate-spin"></div>
+                            <div class="absolute inset-0 flex items-center justify-center text-purple-500">
+                                <i data-lucide="cpu" class="w-8 h-8 animate-pulse"></i>
+                            </div>
+                        </div>
+                        <h3 class="text-[22px] font-bold text-slate-800 dark:text-white tracking-wide mb-3">AI is analyzing your resume...</h3>
+                        <p class="text-[15px] font-medium text-slate-500 dark:text-slate-400 text-center max-w-md" id="processing-text">Extracting keywords, validating formatting, and passing through simulated ATS.</p>
+                        
+                        <div class="w-full max-w-md h-2 bg-slate-100 dark:bg-[#1e333b] rounded-full mt-8 overflow-hidden">
+                            <div id="resume-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 to-purple-500 w-0 transition-all duration-300"></div>
+                        </div>
+                    </div>
+
+                    <!-- STATE 3: Results Dashboard (Hidden) -->
+                    <div id="resume-results-state" class="glass-panel p-6 sm:p-8 rounded-[32px] bg-white dark:bg-[#16262d] border border-slate-100 dark:border-[#1e333b] shadow-sm w-full hidden">
+                        <div class="flex flex-col lg:flex-row gap-8">
+                            
+                            <!-- Overall Score Card -->
+                            <div class="lg:w-1/3 flex flex-col gap-6">
+                                <div class="bg-gradient-to-b from-indigo-50 to-purple-50 dark:from-indigo-900/20 dark:to-purple-900/20 rounded-[24px] p-6 text-center border border-indigo-100 dark:border-indigo-900/30">
+                                    <h4 class="text-[16px] font-bold text-indigo-900 dark:text-indigo-300 mb-2">Overall ATS Match</h4>
+                                    <div class="relative inline-flex items-center justify-center my-4">
+                                        <svg class="w-32 h-32 transform -rotate-90">
+                                            <circle cx="64" cy="64" r="56" stroke="currentColor" stroke-width="12" fill="transparent" class="text-white dark:text-[#16262d] my-1" />
+                                        </svg>
+                                        <svg class="w-32 h-32 transform -rotate-90 absolute">
+                                            <circle cx="64" cy="64" r="56" stroke="currentColor" stroke-width="12" fill="transparent" stroke-dasharray="351.8" stroke-dashoffset="49.2" class="text-indigo-500 drop-shadow-md" style="stroke-linecap: round;" />
+                                        </svg>
+                                        <span class="absolute text-3xl font-[800] text-indigo-600 dark:text-indigo-400">86</span>
+                                    </div>
+                                    <p class="text-[14px] font-medium text-indigo-800 dark:text-indigo-300/80 mb-0">Excellent Setup! You are in the top 15% of candidates.</p>
+                                </div>
+                                
+                                <button id="btn-review-another" class="w-full py-4 rounded-xl text-indigo-600 dark:text-indigo-400 font-[700] bg-indigo-50 dark:bg-indigo-900/30 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-colors border-none cursor-pointer flex items-center justify-center gap-2">
+                                    <i data-lucide="refresh-cw" class="w-4 h-4"></i> Review Another Resume
+                                </button>
+                            </div>
+
+                            <!-- Detailed Feedback Section -->
+                            <div class="lg:w-2/3 flex flex-col gap-6">
+                                <!-- Breakdown Bars -->
+                                <div class="bg-slate-50 dark:bg-[#0f191f] rounded-[24px] p-6 border border-slate-100 dark:border-[#1e333b]">
+                                    <h4 class="text-[18px] font-bold text-slate-800 dark:text-white mb-6">Score Breakdown</h4>
+                                    <div class="space-y-4">
+                                        <div>
+                                            <div class="flex justify-between text-[13px] font-bold mb-1.5 text-slate-700 dark:text-slate-300">
+                                                <span>Impact & Action Verbs</span>
+                                                <span class="text-green-500">92/100</span>
+                                            </div>
+                                            <div class="w-full h-2.5 bg-slate-200 dark:bg-[#1e333b] rounded-full overflow-hidden">
+                                                <div class="h-full bg-green-500" style="width: 92%"></div>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <div class="flex justify-between text-[13px] font-bold mb-1.5 text-slate-700 dark:text-slate-300">
+                                                <span>Formatting & Structure</span>
+                                                <span class="text-blue-500">88/100</span>
+                                            </div>
+                                            <div class="w-full h-2.5 bg-slate-200 dark:bg-[#1e333b] rounded-full overflow-hidden">
+                                                <div class="h-full bg-blue-500" style="width: 88%"></div>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <div class="flex justify-between text-[13px] font-bold mb-1.5 text-slate-700 dark:text-slate-300">
+                                                <span>Keyword Optimization</span>
+                                                <span class="text-amber-500">75/100</span>
+                                            </div>
+                                            <div class="w-full h-2.5 bg-slate-200 dark:bg-[#1e333b] rounded-full overflow-hidden">
+                                                <div class="h-full bg-amber-500" style="width: 75%"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- AI Feedback Points -->
+                                <div>
+                                    <h4 class="text-[18px] font-bold text-slate-800 dark:text-white mb-4">AI Feedback & Suggestions</h4>
+                                    <div class="space-y-3">
+                                        <div class="flex gap-4 items-start p-4 bg-green-50 dark:bg-green-900/10 border border-green-100 dark:border-green-900/30 rounded-xl">
+                                            <i data-lucide="check-circle" class="w-5 h-5 text-green-500 shrink-0 mt-0.5"></i>
+                                            <div>
+                                                <h5 class="text-[15px] font-bold text-green-800 dark:text-green-400 mb-1 leading-tight">Strong Action Verbs</h5>
+                                                <p class="text-[13px] text-green-700 dark:text-green-500/80 m-0 leading-relaxed font-medium">Your bullet points effectively use powerful action words like "Architected," "Spearheaded," and "Optimized."</p>
+                                            </div>
+                                        </div>
+                                        <div class="flex gap-4 items-start p-4 bg-amber-50 dark:bg-amber-900/10 border border-amber-100 dark:border-amber-900/30 rounded-xl">
+                                            <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-500 shrink-0 mt-0.5"></i>
+                                            <div>
+                                                <h5 class="text-[15px] font-bold text-amber-800 dark:text-amber-400 mb-1 leading-tight">Missing Key Technologies</h5>
+                                                <p class="text-[13px] text-amber-700 dark:text-amber-500/80 m-0 leading-relaxed font-medium">Consider adding mentions of <b>Docker</b>, <b>Kubernetes</b>, or <b>CI/CD pipelines</b> to match typical Software Engineer roles better.</p>
+                                            </div>
+                                        </div>
+                                        <div class="flex gap-4 items-start p-4 bg-blue-50 dark:bg-blue-900/10 border border-blue-100 dark:border-blue-900/30 rounded-xl">
+                                            <i data-lucide="info" class="w-5 h-5 text-blue-500 shrink-0 mt-0.5"></i>
+                                            <div>
+                                                <h5 class="text-[15px] font-bold text-blue-800 dark:text-blue-400 mb-1 leading-tight">Quantify Your Impact</h5>
+                                                <p class="text-[13px] text-blue-700 dark:text-blue-500/80 m-0 leading-relaxed font-medium">While your experience spans great projects, try adding more metrics (e.g., "improved load time by 30%").</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                                <!-- Feed View (Home Page) -->
+                <section id="view-feed" class="page-view p-6 sm:p-10 max-w-6xl mx-auto h-full overflow-y-auto w-full" style="display: none;">
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 pb-12">
+                        <!-- Main Feed Column (col-span-2) -->
+                        <div class="lg:col-span-2 space-y-6">
+                            
+                            <!-- Create Post Card -->
+                            <div class="glass-panel p-5 rounded-[24px] bg-white dark:bg-[#16262d] border border-slate-100 dark:border-[#1e333b] shadow-sm flex items-center gap-4">
+                                <div class="w-12 h-12 rounded-full bg-gradient-to-br from-[#8b5cf6] to-[#d946ef] flex items-center justify-center font-bold text-white shadow-sm shrink-0">
+                                    JS
+                                </div>
+                                <div class="flex-1 bg-slate-50 dark:bg-[#0f191f] rounded-[24px] px-5 py-3 h-12 flex items-center">
+                                    <input type="text" class="w-full bg-transparent border-none outline-none text-[15px] text-slate-800 dark:text-white placeholder-slate-400 font-medium" placeholder="Share your thoughts, projects, or questions...">
+                                </div>
+                                <button class="w-12 h-12 rounded-full bg-[#8b5cf6] hover:bg-[#7c3aed] text-white flex items-center justify-center shrink-0 border-none cursor-pointer transition-colors shadow-sm">
+                                    <i data-lucide="plus" class="w-5 h-5 text-white"></i>
+                                </button>
+                            </div>
+
+                            <!-- AI Suggestion Card -->
+                            <div class="glass-panel p-6 rounded-[24px] bg-gradient-to-r from-[#eff6ff] to-[#f5f3ff] dark:from-blue-900/10 dark:to-purple-900/10 border border-blue-100 dark:border-purple-900/30 shadow-sm flex gap-5 items-start">
+                                <div class="w-12 h-12 rounded-[16px] bg-gradient-to-br from-[#6366f1] to-[#a855f7] flex items-center justify-center shrink-0 shadow-[0_4px_12px_rgba(168,85,247,0.3)]">
+                                    <i data-lucide="sparkles" class="w-6 h-6 text-white"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-[17px] text-slate-800 dark:text-white mb-2 tracking-tight">AI Suggestion</h4>
+                                    <p class="text-[14px] text-slate-600 dark:text-slate-300 m-0 leading-relaxed font-medium">
+                                        Based on your interests in Machine Learning, we recommend checking out the "Deep Learning Research" paper just published by Dr. Anderson. It aligns with your current project!
+                                    </p>
+                                </div>
+                            </div>
+                            
+                            <!-- Feed Post 1 -->
+                            <div class="glass-panel p-6 rounded-[24px] bg-white dark:bg-[#16262d] border border-slate-100 dark:border-[#1e333b] shadow-sm">
+                                <div class="flex justify-between items-start mb-5">
+                                    <div class="flex gap-3 items-center">
+                                        <div class="w-11 h-11 rounded-full bg-[#8b5cf6] flex items-center justify-center font-bold text-white text-sm shrink-0">
+                                            SJ
+                                        </div>
+                                        <div>
+                                            <h4 class="text-[16px] font-bold dark:text-white text-slate-800 leading-tight m-0">Sarah Johnson</h4>
+                                            <p class="text-[13px] text-slate-500 font-medium m-0 mt-0.5">Data Science • 2h ago</p>
+                                        </div>
+                                    </div>
+                                    <button class="text-slate-400 hover:text-slate-600 dark:hover:text-white bg-transparent border-none cursor-pointer p-1"><i data-lucide="bookmark" class="w-5 h-5"></i></button>
+                                </div>
+                                
+                                <div class="mb-5">
+                                    <p class="text-[15px] font-medium text-slate-700 dark:text-slate-300 m-0 leading-relaxed">
+                                        Just published my research paper on Machine Learning applications in Healthcare! 🎉 Check it out and let me know your thoughts. <span class="text-[#3b82f6] mt-1 inline-block">#MachineLearning #Healthcare</span>
+                                    </p>
+                                </div>
+                                
+                                <div class="w-full h-64 bg-[#e0e7ff] dark:bg-[#1e293b] rounded-[16px] flex items-center justify-center mb-5 border border-slate-100 dark:border-[#1e333b]">
+                                    <div class="flex items-center gap-2 text-slate-500 dark:text-slate-400 font-medium text-[15px]">
+                                        <i data-lucide="bar-chart-2" class="w-5 h-5 text-[#8b5cf6]"></i> Project Preview
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-center gap-6 pt-1">
+                                    <button class="flex items-center gap-2 text-[14px] font-medium text-slate-500 hover:text-red-500 transition-colors border-none bg-transparent cursor-pointer p-0">
+                                        <i data-lucide="heart" class="w-5 h-5"></i> <span>42</span>
+                                    </button>
+                                    <button class="flex items-center gap-2 text-[14px] font-medium text-slate-500 hover:text-blue-500 transition-colors border-none bg-transparent cursor-pointer p-0">
+                                        <i data-lucide="message-circle" class="w-5 h-5"></i> <span>8</span>
+                                    </button>
+                                    <button class="flex items-center gap-2 text-[14px] font-medium text-slate-500 hover:text-indigo-500 transition-colors border-none bg-transparent cursor-pointer p-0">
+                                        <i data-lucide="share-2" class="w-5 h-5"></i> <span>Share</span>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Feed Post 2 -->
+                            <div class="glass-panel p-6 rounded-[24px] bg-white dark:bg-[#16262d] border border-slate-100 dark:border-[#1e333b] shadow-sm">
+                                <div class="flex justify-between items-start mb-5">
+                                    <div class="flex gap-3 items-center">
+                                        <div class="w-11 h-11 rounded-full bg-[#a855f7] flex items-center justify-center font-bold text-white text-sm shrink-0">
+                                            MC
+                                        </div>
+                                        <div>
+                                            <h4 class="text-[16px] font-bold dark:text-white text-slate-800 leading-tight m-0">Michael Chen</h4>
+                                            <p class="text-[13px] text-slate-500 font-medium m-0 mt-0.5">Computer Science • 4h ago</p>
+                                        </div>
+                                    </div>
+                                    <button class="text-slate-400 hover:text-slate-600 dark:hover:text-white bg-transparent border-none cursor-pointer p-1"><i data-lucide="bookmark" class="w-5 h-5"></i></button>
+                                </div>
+                                
+                                <div class="mb-5">
+                                    <p class="text-[15px] font-medium text-slate-700 dark:text-slate-300 m-0 leading-relaxed">
+                                        Anyone interested in joining our AI/ML study group? We meet every Tuesday and Thursday. Great opportunity to learn and collaborate! 🤖
+                                    </p>
+                                </div>
+                                
+                                <div class="flex items-center gap-6 pt-1">
+                                    <button class="flex items-center gap-2 text-[14px] font-medium text-slate-500 hover:text-red-500 transition-colors border-none bg-transparent cursor-pointer p-0">
+                                        <i data-lucide="heart" class="w-5 h-5"></i> <span>28</span>
+                                    </button>
+                                    <button class="flex items-center gap-2 text-[14px] font-medium text-slate-500 hover:text-blue-500 transition-colors border-none bg-transparent cursor-pointer p-0">
+                                        <i data-lucide="message-circle" class="w-5 h-5"></i> <span>15</span>
+                                    </button>
+                                    <button class="flex items-center gap-2 text-[14px] font-medium text-slate-500 hover:text-indigo-500 transition-colors border-none bg-transparent cursor-pointer p-0">
+                                        <i data-lucide="share-2" class="w-5 h-5"></i> <span>Share</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- Right Sidebar (Col-span 1) -->
+                        <div class="space-y-6">
+                            
+                            <!-- Trending Topics Card -->
+                            <div class="glass-panel p-6 rounded-[24px] bg-white dark:bg-[#16262d] border border-slate-100 dark:border-[#1e333b] shadow-sm">
+                                <h3 class="flex items-center gap-2 text-[18px] font-bold text-slate-800 dark:text-white mb-6 m-0"><i data-lucide="trending-up" class="w-5 h-5 text-[#3b82f6]"></i> Trending Topics</h3>
+                                
+                                <div class="space-y-5">
+                                    <div>
+                                        <h4 class="font-bold text-[14px] text-[#3b82f6] mb-0.5 cursor-pointer hover:underline m-0">#MachineLearning</h4>
+                                        <p class="text-[12px] font-medium text-slate-500 m-0">1,234 posts</p>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-[14px] text-[#a855f7] mb-0.5 cursor-pointer hover:underline m-0">#WebDevelopment</h4>
+                                        <p class="text-[12px] font-medium text-slate-500 m-0">892 posts</p>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-[14px] text-[#ec4899] mb-0.5 cursor-pointer hover:underline m-0">#ResearchPapers</h4>
+                                        <p class="text-[12px] font-medium text-slate-500 m-0">654 posts</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Connect with Students Card -->
+                            <div class="glass-panel p-6 rounded-[24px] bg-white dark:bg-[#16262d] border border-slate-100 dark:border-[#1e333b] shadow-sm">
+                                <h3 class="flex items-center gap-2 text-[18px] font-bold text-slate-800 dark:text-white mb-6 m-0"><i data-lucide="users" class="w-5 h-5 text-[#a855f7]"></i> Connect with Students</h3>
+                                
+                                <div class="space-y-5">
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex gap-3 items-center">
+                                            <div class="w-10 h-10 rounded-full bg-[#a855f7] flex items-center justify-center font-bold text-white text-[13px] shrink-0">AT</div>
+                                            <div>
+                                                <h4 class="text-[14px] font-bold text-slate-800 dark:text-white leading-tight mb-0.5 m-0">Alex Turner</h4>
+                                                <p class="text-[12px] font-medium text-slate-500 m-0">AI Research</p>
+                                            </div>
+                                        </div>
+                                        <button class="px-3.5 py-1.5 rounded-full bg-[#3b82f6] text-white font-bold text-[12px] border-none cursor-pointer hover:bg-[#2563eb] transition-colors">Connect</button>
+                                    </div>
+                                    
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex gap-3 items-center">
+                                            <div class="w-10 h-10 rounded-full bg-[#60a5fa] flex items-center justify-center font-bold text-white text-[13px] shrink-0">LW</div>
+                                            <div>
+                                                <h4 class="text-[14px] font-bold text-slate-800 dark:text-white leading-tight mb-0.5 m-0">Lisa Wang</h4>
+                                                <p class="text-[12px] font-medium text-slate-500 m-0">Data Science</p>
+                                            </div>
+                                        </div>
+                                        <button class="px-3.5 py-1.5 rounded-full bg-[#3b82f6] text-white font-bold text-[12px] border-none cursor-pointer hover:bg-[#2563eb] transition-colors">Connect</button>
+                                    </div>
+                                    
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex gap-3 items-center">
+                                            <div class="w-10 h-10 rounded-full bg-[#8b5cf6] flex items-center justify-center font-bold text-white text-[13px] shrink-0">RP</div>
+                                            <div>
+                                                <h4 class="text-[14px] font-bold text-slate-800 dark:text-white leading-tight mb-0.5 m-0">Ryan Patel</h4>
+                                                <p class="text-[12px] font-medium text-slate-500 m-0">Web Development</p>
+                                            </div>
+                                        </div>
+                                        <button class="px-3.5 py-1.5 rounded-full bg-[#3b82f6] text-white font-bold text-[12px] border-none cursor-pointer hover:bg-[#2563eb] transition-colors">Connect</button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Suggested Clubs Card -->
+                            <div class="glass-panel p-6 rounded-[24px] bg-white dark:bg-[#16262d] border border-slate-100 dark:border-[#1e333b] shadow-sm">
+                                <h3 class="text-[18px] font-bold text-slate-800 dark:text-white mb-6 m-0">Suggested Clubs</h3>
+                                
+                                <div class="space-y-5">
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex gap-3 items-center">
+                                            <div class="w-10 h-10 rounded-[12px] bg-[#f8fafc] dark:bg-[#0f191f] border border-slate-100 dark:border-[#1e333b] flex items-center justify-center shrink-0 text-xl shadow-sm overflow-hidden">
+                                                🤖
+                                            </div>
+                                            <div>
+                                                <h4 class="text-[14px] font-bold text-slate-800 dark:text-white leading-tight mb-0.5 m-0">AI & ML Club</h4>
+                                                <p class="text-[12px] font-medium text-slate-500 m-0">2.4k members</p>
+                                            </div>
+                                        </div>
+                                        <button class="px-3.5 py-1 rounded-full bg-transparent border-[1.5px] border-[#3b82f6] text-[#3b82f6] font-bold text-[12px] cursor-pointer hover:bg-[#eff6ff] dark:hover:bg-[#3b82f6]/10 transition-colors">Join</button>
+                                    </div>
+                                    
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex gap-3 items-center">
+                                            <div class="w-10 h-10 rounded-[12px] bg-[#f8fafc] dark:bg-[#0f191f] border border-slate-100 dark:border-[#1e333b] flex items-center justify-center shrink-0 text-xl shadow-sm overflow-hidden">
+                                                💻
+                                            </div>
+                                            <div>
+                                                <h4 class="text-[14px] font-bold text-slate-800 dark:text-white leading-tight mb-0.5 m-0">Web Dev Society</h4>
+                                                <p class="text-[12px] font-medium text-slate-500 m-0">1.8k members</p>
+                                            </div>
+                                        </div>
+                                        <button class="px-3.5 py-1 rounded-full bg-transparent border-[1.5px] border-[#3b82f6] text-[#3b82f6] font-bold text-[12px] cursor-pointer hover:bg-[#eff6ff] dark:hover:bg-[#3b82f6]/10 transition-colors">Join</button>
+                                    </div>
+                                    
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex gap-3 items-center">
+                                            <div class="w-10 h-10 rounded-[12px] bg-[#f8fafc] dark:bg-[#0f191f] border border-slate-100 dark:border-[#1e333b] flex items-center justify-center shrink-0 text-xl shadow-sm overflow-hidden">
+                                                📚
+                                            </div>
+                                            <div>
+                                                <h4 class="text-[14px] font-bold text-slate-800 dark:text-white leading-tight mb-0.5 m-0">Research Group</h4>
+                                                <p class="text-[12px] font-medium text-slate-500 m-0">956 members</p>
+                                            </div>
+                                        </div>
+                                        <button class="px-3.5 py-1 rounded-full bg-transparent border-[1.5px] border-[#3b82f6] text-[#3b82f6] font-bold text-[12px] cursor-pointer hover:bg-[#eff6ff] dark:hover:bg-[#3b82f6]/10 transition-colors">Join</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Clubs View -->
+                <section id="view-clubs" class="page-view" style="display: none;">
+                    <header class="page-header flex flex-wrap justify-between items-center gap-4 relative z-20">
+                        <div class="flex items-center justify-between w-full sm:w-auto gap-8">
+                            <h1 style="margin-right:auto">Clubs & Communities</h1>
+                            <div class="flex items-center gap-4 relative">
+                                <!-- Notification Bell -->
+                                <button class="relative p-2 text-slate-500 hover:text-brand-500 dark:text-slate-400 dark:hover:text-[#00e3ff] transition-colors border-none bg-transparent cursor-pointer tooltip" title="Notifications">
+                                    <i data-lucide="bell" class="w-5 h-5"></i>
+                                </button>
+                                <!-- Profile Dropdown Trigger -->
+                                <div class="user-profile relative cursor-pointer group tooltip" title="User Menu">
+                                    <img src="https://i.pravatar.cc/150?img=11" alt="Profile" class="w-10 h-10 rounded-full border-2 border-transparent group-hover:border-brand-500 dark:group-hover:border-[#00e3ff] transition-colors" />
+                                    <!-- Dropdown Menu -->
+                                    <div class="absolute right-0 mt-2 w-48 bg-white dark:bg-[#16262d] rounded-xl shadow-lg border border-slate-200 dark:border-[#1e333b] opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50 transform origin-top-right scale-95 group-hover:scale-100">
+                                        <div class="p-3 border-b border-slate-100 dark:border-[#1e333b]/50">
+                                            <p class="text-sm font-bold dark:text-white" style="margin:0;">John Doe</p>
+                                            <p class="text-xs text-slate-500" style="margin:0;">Student • CS</p>
+                                        </div>
+                                        <div class="p-2 border-t border-slate-100 dark:border-[#1e333b]/50">
+                                            <button class="global-logout-btn w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors border-none bg-transparent text-left cursor-pointer">
+                                                <i data-lucide="log-out" class="w-4 h-4"></i> Log Out
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex gap-3 w-full lg:w-auto mt-4 sm:mt-0">
+                            <div class="relative flex-1 sm:w-64">
+                                <i data-lucide="search" class="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-slate-400"></i>
+                                <input type="text" placeholder="Search clubs..." class="w-full bg-slate-50 dark:bg-[#0f191f] border border-slate-200 dark:border-[#1e333b] text-sm rounded-lg pl-9 pr-4 py-2 outline-none focus:border-brand-500 transition-colors dark:text-white" />
+                            </div>
+                            <select class="bg-slate-50 dark:bg-[#0f191f] border border-slate-200 dark:border-[#1e333b] text-sm rounded-lg px-3 py-2 outline-none focus:border-brand-500 transition-colors dark:text-white cursor-pointer" style="border-style: solid;">
+                                <option>All Categories</option>
+                                <option>Tech</option>
+                                <option>Cultural</option>
+                                <option>Sports</option>
+                            </select>
+                        </div>
+                    </header>
+                    
+                    <div class="space-y-10 pt-4 pb-12">
+                        <!-- My Clubs Section -->
+                        <div>
+                            <h3 class="mb-4 text-lg font-semibold dark:text-white" style="color:var(--text-main);">My Clubs</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                                <!-- Joined Club 1 -->
+                                <div class="glass-panel p-4 rounded-xl border border-slate-200 dark:border-[#1e333b] hover:border-brand-500/50 transition-colors group cursor-pointer shadow-sm btn-club-trigger" data-club='{"id":"c1","name":"Coding Club","domain":"Technology","desc":"Learn, build, and ship code together. Weekly leetcode sessions, hackathons, and open-source project collaborations. Perfect for beginners and advanced engineers alike!","head":"Dr. Alan Turing","contact":"coding@campus.connect","members":"1,240","events":["Weekly LeetCode Session - Friday 6pm","Spring Hackathon 2026","Open Source Sprint"],"status":"joined"}'>
+                                    <div class="flex justify-between items-start mb-3">
+                                        <div class="p-2.5 rounded-lg bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">
+                                            <i data-lucide="code" class="w-6 h-6"></i>
+                                        </div>
+                                        <span class="text-[10px] font-bold px-2 py-1 bg-slate-100 text-brand-600 dark:bg-[#0f191f] dark:text-[#00e3ff] rounded-md border border-slate-200 dark:border-[#1e333b]">Joined</span>
+                                    </div>
+                                    <h4 class="text-sm font-bold dark:text-white mb-1" style="color:var(--text-main); margin:0;">Coding Club</h4>
+                                    <p class="text-xs text-slate-500 dark:text-slate-400 mb-4 line-clamp-2" style="margin:0;">Learn, build, and ship code together. Weekly leetcode sessions and hackathons.</p>
+                                    <div class="flex justify-between items-center pt-3 border-t border-slate-100 dark:border-[#1e333b]/50">
+                                        <span class="text-xs text-slate-500 flex items-center gap-1"><i data-lucide="users" class="w-3.5 h-3.5"></i> 1,240</span>
+                                        <button class="text-xs hover:text-brand-500 dark:hover:text-[#00e3ff] transition-colors border-none bg-transparent cursor-pointer font-medium p-0 btn-club-view">View Details</button>
+                                    </div>
+                                </div>
+                                <!-- Joined Club 2 -->
+                                <div class="glass-panel p-4 rounded-xl border border-slate-200 dark:border-[#1e333b] hover:border-brand-500/50 transition-colors group cursor-pointer shadow-sm btn-club-trigger" data-club='{"id":"c2","name":"Robotics Club","domain":"Hardware","desc":"Building hardware and embedded systems for competitive drone racing, maze solvers, and robot combat!","head":"Prof. Sarah Connor","contact":"robotics@campus.connect","members":"542","events":["PCB Design Workshop","Drone Racing Tryouts"],"status":"joined"}'>
+                                    <div class="flex justify-between items-start mb-3">
+                                        <div class="p-2.5 rounded-lg bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-400">
+                                            <i data-lucide="cpu" class="w-6 h-6"></i>
+                                        </div>
+                                        <span class="text-[10px] font-bold px-2 py-1 bg-slate-100 text-brand-600 dark:bg-[#0f191f] dark:text-[#00e3ff] rounded-md border border-slate-200 dark:border-[#1e333b]">Joined</span>
+                                    </div>
+                                    <h4 class="text-sm font-bold dark:text-white mb-1" style="color:var(--text-main); margin:0;">Robotics Club</h4>
+                                    <p class="text-xs text-slate-500 dark:text-slate-400 mb-4 line-clamp-2" style="margin:0;">Building hardware and embedded systems for competitive drone racing.</p>
+                                    <div class="flex justify-between items-center pt-3 border-t border-slate-100 dark:border-[#1e333b]/50">
+                                        <span class="text-xs text-slate-500 flex items-center gap-1"><i data-lucide="users" class="w-3.5 h-3.5"></i> 542</span>
+                                        <button class="text-xs hover:text-brand-500 dark:hover:text-[#00e3ff] transition-colors border-none bg-transparent cursor-pointer font-medium p-0 btn-club-view">View Details</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Discover Clubs Section -->
+                        <div>
+                            <h3 class="mb-4 text-lg font-semibold dark:text-white" style="color:var(--text-main);">Discover Clubs</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                                <!-- Club 3 -->
+                                <div class="glass-panel p-4 rounded-xl border border-slate-200 dark:border-[#1e333b] hover:border-brand-500/50 transition-colors group cursor-pointer flex flex-col justify-between shadow-sm btn-club-trigger" data-club='{"id":"c3","name":"AI Society","domain":"Machine Learning","desc":"Exploring Generative AI, Computer Vision, and basic machine learning concepts. Join our paper reading groups and practical workshops.","head":"Michael Chen","contact":"ai@campus.connect","members":"3,420","events":["LLM Fine-tuning Workshop","Guest Lecture: AI in Healthcare","Paper Reading Group"],"status":"unjoined"}'>
+                                    <div>
+                                        <div class="flex justify-between items-start mb-3">
+                                            <div class="p-2.5 rounded-lg bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400">
+                                                <i data-lucide="bot" class="w-6 h-6"></i>
+                                            </div>
+                                        </div>
+                                        <h4 class="text-sm font-bold dark:text-white mb-1" style="color:var(--text-main); margin:0;">AI Society</h4>
+                                        <p class="text-xs text-slate-500 dark:text-slate-400 mb-4 line-clamp-2" style="margin:0;">Exploring Generative AI, Computer Vision, and basic machine learning concepts.</p>
+                                    </div>
+                                    <div class="flex justify-between items-center pt-3 border-t border-slate-100 dark:border-[#1e333b]/50">
+                                        <span class="text-xs text-slate-500 flex items-center gap-1"><i data-lucide="users" class="w-3.5 h-3.5"></i> 3,420</span>
+                                        <div class="flex items-center gap-2.5 club-btn-stack">
+                                            <button class="px-2 py-1.5 text-[10px] font-semibold text-slate-600 dark:text-slate-300 hover:text-brand-600 dark:hover:text-[#00e3ff] transition-colors border-none cursor-pointer bg-transparent btn-club-view line-clamp-1 p-0 m-0">View Details</button>
+                                            <button class="btn-club-join px-3 py-1.5 text-[10px] font-semibold bg-brand-600 hover:bg-brand-700 text-white rounded-md transition-colors border-none cursor-pointer shadow-sm">Join</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- Club 4 -->
+                                <div class="glass-panel p-4 rounded-xl border border-slate-200 dark:border-[#1e333b] hover:border-brand-500/50 transition-colors group cursor-pointer flex flex-col justify-between shadow-sm btn-club-trigger" data-club='{"id":"c4","name":"Web3 Club","domain":"Blockchain","desc":"Dive into blockchain development, solana smart contracts, and cryptography. We host regular hackathons and connect with web3 startups!","head":"Alex Rivera","contact":"web3@campus.connect","members":"1,204","events":["Intro to Solidity","Solana Hackathon Info Session"],"status":"unjoined"}'>
+                                    <div>
+                                        <div class="flex justify-between items-start mb-3">
+                                            <div class="p-2.5 rounded-lg bg-purple-100 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400">
+                                                <i data-lucide="monitor" class="w-6 h-6"></i>
+                                            </div>
+                                        </div>
+                                        <h4 class="text-sm font-bold dark:text-white mb-1" style="color:var(--text-main); margin:0;">Web3 Club</h4>
+                                        <p class="text-xs text-slate-500 dark:text-slate-400 mb-4 line-clamp-2" style="margin:0;">Dive into blockchain development, solana smart contracts, and cryptography.</p>
+                                    </div>
+                                    <div class="flex justify-between items-center pt-3 border-t border-slate-100 dark:border-[#1e333b]/50">
+                                        <span class="text-xs text-slate-500 flex items-center gap-1"><i data-lucide="users" class="w-3.5 h-3.5"></i> 1,204</span>
+                                        <div class="flex items-center gap-2.5 club-btn-stack">
+                                            <button class="px-2 py-1.5 text-[10px] font-semibold text-slate-600 dark:text-slate-300 hover:text-brand-600 dark:hover:text-[#00e3ff] transition-colors border-none cursor-pointer bg-transparent btn-club-view line-clamp-1 p-0 m-0">View Details</button>
+                                            <button class="btn-club-join px-3 py-1.5 text-[10px] font-semibold bg-brand-600 hover:bg-brand-700 text-white rounded-md transition-colors border-none cursor-pointer shadow-sm">Join</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- Club 5 -->
+                                <div class="glass-panel p-4 rounded-xl border border-slate-200 dark:border-[#1e333b] hover:border-brand-500/50 transition-colors group cursor-pointer flex flex-col justify-between shadow-sm btn-club-trigger" data-club='{"id":"c5","name":"Symphony (Music)","domain":"Arts & Culture","desc":"The official college music society. We host jam sessions every Friday evening, perform at college fests, and welcome musicians of all backgrounds!","head":"David Chen","contact":"music@campus.connect","members":"892","events":["Friday Night Jam","Battle of the Bands Auditions"],"status":"unjoined"}'>
+                                    <div>
+                                        <div class="flex justify-between items-start mb-3">
+                                            <div class="p-2.5 rounded-lg bg-orange-100 text-orange-600 dark:bg-orange-900/30 dark:text-orange-400">
+                                                <i data-lucide="music" class="w-6 h-6"></i>
+                                            </div>
+                                        </div>
+                                        <h4 class="text-sm font-bold dark:text-white mb-1" style="color:var(--text-main); margin:0;">Symphony (Music)</h4>
+                                        <p class="text-xs text-slate-500 dark:text-slate-400 mb-4 line-clamp-2" style="margin:0;">The official college music society. Jam sessions every Friday evening.</p>
+                                    </div>
+                                    <div class="flex justify-between items-center pt-3 border-t border-slate-100 dark:border-[#1e333b]/50">
+                                        <span class="text-xs text-slate-500 flex items-center gap-1"><i data-lucide="users" class="w-3.5 h-3.5"></i> 892</span>
+                                        <div class="flex items-center gap-2.5 club-btn-stack">
+                                            <button class="px-2 py-1.5 text-[10px] font-semibold text-slate-600 dark:text-slate-300 hover:text-brand-600 dark:hover:text-[#00e3ff] transition-colors border-none cursor-pointer bg-transparent btn-club-view line-clamp-1 p-0 m-0">View Details</button>
+                                            <button class="btn-club-join px-3 py-1.5 text-[10px] font-semibold bg-brand-600 hover:bg-brand-700 text-white rounded-md transition-colors border-none cursor-pointer shadow-sm">Join</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- Club 6 -->
+                                <div class="glass-panel p-4 rounded-xl border border-slate-200 dark:border-[#1e333b] hover:border-brand-500/50 transition-colors group cursor-pointer flex flex-col justify-between shadow-sm btn-club-trigger" data-club='{"id":"c6","name":"Design Horizons","domain":"Design","desc":"UI/UX, graphic design, and artistic expression. Build your creative portfolio alongside amazing student designers!","head":"Emily Wong","contact":"design@campus.connect","members":"1,650","events":["Figma Prototyping Workshop","Weekly UI Challenges"],"status":"unjoined"}'>
+                                    <div>
+                                        <div class="flex justify-between items-start mb-3">
+                                            <div class="p-2.5 rounded-lg bg-pink-100 text-pink-600 dark:bg-pink-900/30 dark:text-pink-400">
+                                                <i data-lucide="palette" class="w-6 h-6"></i>
+                                            </div>
+                                        </div>
+                                        <h4 class="text-sm font-bold dark:text-white mb-1" style="color:var(--text-main); margin:0;">Design Horizons</h4>
+                                        <p class="text-xs text-slate-500 dark:text-slate-400 mb-4 line-clamp-2" style="margin:0;">UI/UX, graphic design, and artistic expression. Build your creative portfolio.</p>
+                                    </div>
+                                    <div class="flex justify-between items-center pt-3 border-t border-slate-100 dark:border-[#1e333b]/50">
+                                        <span class="text-xs text-slate-500 flex items-center gap-1"><i data-lucide="users" class="w-3.5 h-3.5"></i> 1,650</span>
+                                        <div class="flex items-center gap-2.5 club-btn-stack">
+                                            <button class="px-2 py-1.5 text-[10px] font-semibold text-slate-600 dark:text-slate-300 hover:text-brand-600 dark:hover:text-[#00e3ff] transition-colors border-none cursor-pointer bg-transparent btn-club-view line-clamp-1 p-0 m-0">View Details</button>
+                                            <button class="btn-club-join px-3 py-1.5 text-[10px] font-semibold bg-brand-600 hover:bg-brand-700 text-white rounded-md transition-colors border-none cursor-pointer shadow-sm">Join</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Mentorship View -->
+                <section id="view-mentorship" class="page-view" style="display: none;">
+                    <header class="page-header flex flex-wrap justify-between items-center gap-4 relative z-20">
+                        <div class="flex items-center justify-between w-full sm:w-auto gap-8">
+                            <h1 style="margin-right:auto">Mentorship</h1>
+                            <div class="flex items-center gap-4 relative">
+                                <!-- Notification Bell -->
+                                <button class="relative p-2 text-slate-500 hover:text-brand-500 dark:text-slate-400 dark:hover:text-[#00e3ff] transition-colors border-none bg-transparent cursor-pointer tooltip" title="Notifications">
+                                    <i data-lucide="bell" class="w-5 h-5"></i>
+                                    <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full border border-white dark:border-[#16262d]"></span>
+                                </button>
+                                <!-- Profile Dropdown Trigger -->
+                                <div class="user-profile relative cursor-pointer group tooltip" title="User Menu">
+                                    <img src="https://i.pravatar.cc/150?img=11" alt="Profile" class="w-10 h-10 rounded-full border-2 border-transparent group-hover:border-brand-500 dark:group-hover:border-[#00e3ff] transition-colors" />
+                                    <!-- Dropdown Menu -->
+                                    <div class="absolute right-0 mt-2 w-48 bg-white dark:bg-[#16262d] rounded-xl shadow-lg border border-slate-200 dark:border-[#1e333b] opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50 transform origin-top-right scale-95 group-hover:scale-100">
+                                        <div class="p-3 border-b border-slate-100 dark:border-[#1e333b]/50">
+                                            <p class="text-sm font-bold dark:text-white" style="margin:0;">John Doe</p>
+                                            <p class="text-xs text-slate-500" style="margin:0;">Student • CS</p>
+                                        </div>
+                                        <div class="p-2 border-t border-slate-100 dark:border-[#1e333b]/50">
+                                            <button class="global-logout-btn w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors border-none bg-transparent text-left cursor-pointer">
+                                                <i data-lucide="log-out" class="w-4 h-4"></i> Log Out
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex gap-3 w-full lg:w-auto mt-4 sm:mt-0">
+                            <div class="relative flex-1 sm:w-64">
+                                <i data-lucide="search" class="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-slate-400"></i>
+                                <input type="text" placeholder="Search mentors by skill or role..." class="w-full bg-slate-50 dark:bg-[#0f191f] border border-slate-200 dark:border-[#1e333b] text-sm rounded-lg pl-9 pr-4 py-2 outline-none focus:border-brand-500 transition-colors dark:text-white" />
+                            </div>
+                            <select class="bg-slate-50 dark:bg-[#0f191f] border border-slate-200 dark:border-[#1e333b] text-sm rounded-lg px-3 py-2 outline-none focus:border-brand-500 transition-colors dark:text-white cursor-pointer" style="border-style: solid;">
+                                <option>All Domains</option>
+                                <option>Frontend</option>
+                                <option>Backend</option>
+                                <option>AI & Data</option>
+                            </select>
+                        </div>
+                    </header>
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 pt-4 pb-12">
+                        <!-- Left Main Column (col-span-3) -->
+                        <div class="lg:col-span-3 space-y-8">
+                            <!-- Suggested Mentors Grid -->
+                            <div>
+                                <h3 class="mb-4 text-lg font-semibold dark:text-white" style="color:var(--text-main);">Suggested Mentors</h3>
+                                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                    <!-- Mentor Card 1 -->
+                                    <div class="glass-panel p-5 rounded-xl border border-slate-200 dark:border-[#1e333b] hover:border-brand-500/50 transition-colors group shadow-sm flex flex-col justify-between">
+                                        <div class="flex flex-col items-center text-center">
+                                            <img src="https://i.pravatar.cc/150?img=68" class="w-20 h-20 rounded-full mb-3" alt="Mentor" />
+                                            <h4 class="text-base font-bold dark:text-white" style="color:var(--text-main); margin:0;">Sarah Jenkins</h4>
+                                            <p class="text-[11px] text-brand-600 dark:text-[#00e3ff] font-semibold mb-2 uppercase tracking-wide" style="margin:0;">Software Engineer at Google</p>
+                                            <div class="flex flex-wrap justify-center gap-1.5 mb-3">
+                                                <span class="text-[10px] px-2 py-0.5 bg-slate-100 dark:bg-[#0f191f] border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 rounded-full">React</span>
+                                                <span class="text-[10px] px-2 py-0.5 bg-slate-100 dark:bg-[#0f191f] border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 rounded-full">Node.js</span>
+                                                <span class="text-[10px] px-2 py-0.5 bg-slate-100 dark:bg-[#0f191f] border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 rounded-full">Systems</span>
+                                            </div>
+                                            <p class="text-xs text-slate-500 dark:text-slate-400 mb-6 line-clamp-2 leading-relaxed" style="margin:0;">Passionate about frontend architecture and helping students ace system design interviews.</p>
+                                        </div>
+                                        <button class="btn-mentor-connect w-full py-2 text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white rounded-lg transition-colors border-none cursor-pointer flex justify-center items-center gap-2">
+                                            <i data-lucide="user-plus" class="w-4 h-4"></i> Connect
+                                        </button>
+                                    </div>
+                                    <!-- Mentor Card 2 -->
+                                    <div class="glass-panel p-5 rounded-xl border border-slate-200 dark:border-[#1e333b] hover:border-brand-500/50 transition-colors group shadow-sm flex flex-col justify-between">
+                                        <div class="flex flex-col items-center text-center">
+                                            <img src="https://i.pravatar.cc/150?img=12" class="w-20 h-20 rounded-full mb-3" alt="Mentor" />
+                                            <h4 class="text-base font-bold dark:text-white" style="color:var(--text-main); margin:0;">David Chen</h4>
+                                            <p class="text-[11px] text-brand-600 dark:text-[#00e3ff] font-semibold mb-2 uppercase tracking-wide" style="margin:0;">Data Scientist at Meta</p>
+                                            <div class="flex flex-wrap justify-center gap-1.5 mb-3">
+                                                <span class="text-[10px] px-2 py-0.5 bg-slate-100 dark:bg-[#0f191f] border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 rounded-full">Python</span>
+                                                <span class="text-[10px] px-2 py-0.5 bg-slate-100 dark:bg-[#0f191f] border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 rounded-full">ML</span>
+                                                <span class="text-[10px] px-2 py-0.5 bg-slate-100 dark:bg-[#0f191f] border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 rounded-full">SQL</span>
+                                            </div>
+                                            <p class="text-xs text-slate-500 dark:text-slate-400 mb-6 line-clamp-2 leading-relaxed" style="margin:0;">Guiding aspiring data professionals. Let's build solid end-to-end ML pipelines.</p>
+                                        </div>
+                                        <button class="btn-mentor-connect w-full py-2 text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white rounded-lg transition-colors border-none cursor-pointer flex justify-center items-center gap-2">
+                                            <i data-lucide="user-plus" class="w-4 h-4"></i> Connect
+                                        </button>
+                                    </div>
+                                    <!-- Mentor Card 3 -->
+                                    <div class="glass-panel p-5 rounded-xl border border-slate-200 dark:border-[#1e333b] hover:border-brand-500/50 transition-colors group shadow-sm flex flex-col justify-between">
+                                        <div class="flex flex-col items-center text-center">
+                                            <img src="https://i.pravatar.cc/150?img=33" class="w-20 h-20 rounded-full mb-3" alt="Mentor" />
+                                            <h4 class="text-base font-bold dark:text-white" style="color:var(--text-main); margin:0;">Elena Rostova</h4>
+                                            <p class="text-[11px] text-brand-600 dark:text-[#00e3ff] font-semibold mb-2 uppercase tracking-wide" style="margin:0;">Product Manager at Stripe</p>
+                                            <div class="flex flex-wrap justify-center gap-1.5 mb-3">
+                                                <span class="text-[10px] px-2 py-0.5 bg-slate-100 dark:bg-[#0f191f] border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 rounded-full">Agile</span>
+                                                <span class="text-[10px] px-2 py-0.5 bg-slate-100 dark:bg-[#0f191f] border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 rounded-full">Strategy</span>
+                                                <span class="text-[10px] px-2 py-0.5 bg-slate-100 dark:bg-[#0f191f] border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 rounded-full">Design</span>
+                                            </div>
+                                            <p class="text-xs text-slate-500 dark:text-slate-400 mb-6 line-clamp-2 leading-relaxed" style="margin:0;">Bridging the gap between engineering and user needs. Product management mentor.</p>
+                                        </div>
+                                        <button class="btn-mentor-connect w-full py-2 text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white rounded-lg transition-colors border-none cursor-pointer flex justify-center items-center gap-2">
+                                            <i data-lucide="user-plus" class="w-4 h-4"></i> Connect
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Sidebar (Col-span 1) -->
+                        <div class="space-y-6">
+                            <!-- My Mentors -->
+                            <div class="stats-card glass-panel shadow-sm">
+                                <h3 class="mb-4 text-lg font-semibold dark:text-white" style="color:var(--text-main);">My Connections</h3>
+                                <div class="space-y-3">
+                                    <!-- Connected -->
+                                    <div class="flex items-center justify-between p-2 rounded-lg hover:bg-slate-50 dark:hover:bg-[#1e333b] transition-colors border border-transparent hover:border-slate-200 dark:hover:border-slate-700">
+                                        <div class="flex items-center gap-3">
+                                            <div class="relative">
+                                                <img src="https://i.pravatar.cc/150?img=47" class="w-10 h-10 rounded-full" alt="Mentor" />
+                                                <div class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-green-500 border-2 border-white dark:border-[#16262d] rounded-full"></div>
+                                            </div>
+                                            <div>
+                                                <h4 class="text-sm font-bold dark:text-white leading-tight" style="color:var(--text-main); margin:0;">Raj Patel</h4>
+                                                <p class="text-[10px] text-brand-600 dark:text-[#00e3ff] font-semibold mb-0.5" style="margin:0;">Connected</p>
+                                                <p class="text-[10px] text-slate-500 dark:text-slate-400" style="margin:0;">SWE at Amazon</p>
+                                            </div>
+                                        </div>
+                                        <button class="btn-chat p-2 bg-brand-50 dark:bg-brand-900/30 text-brand-600 dark:text-[#00e3ff] rounded-lg border-none cursor-pointer hover:bg-brand-100 dark:hover:bg-brand-800/40 transition-colors tooltip"><i data-lucide="message-square" class="w-4 h-4"></i></button>
+                                    </div>
+                                    <!-- Pending -->
+                                    <div class="flex items-center justify-between p-2 rounded-lg hover:bg-slate-50 dark:hover:bg-[#1e333b] transition-colors border border-transparent hover:border-slate-200 dark:hover:border-slate-700">
+                                        <div class="flex items-center gap-3">
+                                            <div class="relative">
+                                                <img src="https://i.pravatar.cc/150?img=25" class="w-10 h-10 rounded-full opacity-60" alt="Mentor" />
+                                            </div>
+                                            <div>
+                                                <h4 class="text-sm font-bold dark:text-white leading-tight opacity-80" style="color:var(--text-main); margin:0;">Anita Wong</h4>
+                                                <p class="text-[10px] text-amber-500 font-semibold mb-0.5" style="margin:0;">Pending</p>
+                                                <p class="text-[10px] text-slate-500 dark:text-slate-400 opacity-80" style="margin:0;">UX Designer</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Requests (Acting as User) -->
+                            <div class="stats-card glass-panel shadow-sm border-l-4 border-l-brand-500">
+                                <h3 class="mb-4 text-sm font-semibold dark:text-white uppercase tracking-wider text-slate-500" style="margin:0;">Mentorship Requests</h3>
+                                <div class="mt-4">
+                                    <div class="flex gap-3 mb-3">
+                                        <img src="https://i.pravatar.cc/150?img=53" class="w-10 h-10 rounded-full" alt="Student" />
+                                        <div>
+                                            <h4 class="text-sm font-bold dark:text-white leading-tight" style="color:var(--text-main); margin:0;">Michael Scott</h4>
+                                            <p class="text-[10px] text-brand-600 dark:text-[#00e3ff] font-semibold" style="margin:0;">Seeking React guidance</p>
+                                            <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5" style="margin:0;">Student • 2nd Year</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex gap-2">
+                                        <button class="action-accept flex-1 py-1.5 text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white rounded-lg transition-colors border-none cursor-pointer">Accept</button>
+                                        <button class="action-decline flex-1 py-1.5 text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-[#0f191f] dark:text-slate-400 dark:hover:bg-slate-800 rounded-lg transition-colors border-none cursor-pointer">Decline</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Opportunities View (Empty State Example) -->
+                <section id="view-opportunities" class="page-view" style="display: none;">
+                    <header class="page-header flex flex-wrap justify-between items-center gap-4 relative z-20">
+                        <div class="flex items-center justify-between w-full sm:w-auto gap-8">
+                            <h1 style="margin-right:auto">Opportunities</h1>
+                            <div class="flex items-center gap-4 relative">
+                                <button class="relative p-2 text-slate-500 hover:text-brand-500 dark:text-slate-400 dark:hover:text-[#00e3ff] transition-colors border-none bg-transparent cursor-pointer tooltip" title="Notifications">
+                                    <i data-lucide="bell" class="w-5 h-5"></i>
+                                </button>
+                                <div class="user-profile relative cursor-pointer group tooltip" title="User Menu">
+                                    <img src="https://i.pravatar.cc/150?img=11" alt="Profile" class="w-10 h-10 rounded-full border-2 border-transparent group-hover:border-brand-500 dark:group-hover:border-[#00e3ff] transition-colors" />
+                                    <!-- Dropdown Menu -->
+                                    <div class="absolute right-0 mt-2 w-48 bg-white dark:bg-[#16262d] rounded-xl shadow-lg border border-slate-200 dark:border-[#1e333b] opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50 transform origin-top-right scale-95 group-hover:scale-100">
+                                        <div class="p-3 border-b border-slate-100 dark:border-[#1e333b]/50">
+                                            <p class="text-sm font-bold dark:text-white" style="margin:0;">John Doe</p>
+                                            <p class="text-xs text-slate-500" style="margin:0;">Student • CS</p>
+                                        </div>
+                                        <div class="p-2 border-t border-slate-100 dark:border-[#1e333b]/50">
+                                            <button class="global-logout-btn w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors border-none bg-transparent text-left cursor-pointer">
+                                                <i data-lucide="log-out" class="w-4 h-4"></i> Log Out
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </header>
+                    <div class="flex flex-col items-center justify-center py-24 text-center">
+                        <div class="w-20 h-20 mb-6 rounded-full bg-slate-100 dark:bg-[#0f191f] text-slate-300 dark:text-[#1e333b] flex items-center justify-center">
+                            <i data-lucide="briefcase" class="w-10 h-10"></i>
+                        </div>
+                        <h3 class="text-xl font-bold dark:text-white mb-2" style="color:var(--text-main);">No opportunities posted yet</h3>
+                        <p class="text-sm text-slate-500 dark:text-slate-400 max-w-sm mb-6 pb-2">Check back later for internships, part-time jobs, and research roles posted by your university network.</p>
+                        <button class="px-5 py-2.5 text-sm font-semibold bg-brand-600 hover:bg-brand-700 text-white rounded-lg transition-colors border-none cursor-pointer" onclick="document.querySelector('[data-target=\\'view-feed\\']').click()">Back to Feed</button>
+                    </div>
+                </section>
+
+                <!-- Messages View (Empty State Example) -->
+                <section id="view-messages" class="page-view" style="display: none;">
+                    <header class="page-header flex flex-wrap justify-between items-center gap-4 relative z-20">
+                        <div class="flex items-center justify-between w-full sm:w-auto gap-8">
+                            <h1 style="margin-right:auto">Messages</h1>
+                            <div class="flex items-center gap-4 relative">
+                                <button class="relative p-2 text-slate-500 hover:text-brand-500 dark:text-slate-400 dark:hover:text-[#00e3ff] transition-colors border-none bg-transparent cursor-pointer tooltip" title="Notifications">
+                                    <i data-lucide="bell" class="w-5 h-5"></i>
+                                </button>
+                                <div class="user-profile relative cursor-pointer group tooltip" title="User Menu">
+                                    <img src="https://i.pravatar.cc/150?img=11" alt="Profile" class="w-10 h-10 rounded-full border-2 border-transparent group-hover:border-brand-500 dark:group-hover:border-[#00e3ff] transition-colors" />
+                                    <div class="absolute right-0 mt-2 w-48 bg-white dark:bg-[#16262d] rounded-xl shadow-lg border border-slate-200 dark:border-[#1e333b] opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50 transform origin-top-right scale-95 group-hover:scale-100">
+                                        <div class="p-3 border-b border-slate-100 dark:border-[#1e333b]/50">
+                                            <p class="text-sm font-bold dark:text-white" style="margin:0;">John Doe</p>
+                                            <p class="text-xs text-slate-500" style="margin:0;">Student • CS</p>
+                                        </div>
+                                        <div class="p-2 border-t border-slate-100 dark:border-[#1e333b]/50">
+                                            <button class="global-logout-btn w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors border-none bg-transparent text-left cursor-pointer">
+                                                <i data-lucide="log-out" class="w-4 h-4"></i> Log Out
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </header>
+                    <div class="flex flex-col items-center justify-center py-24 text-center">
+                        <div class="w-20 h-20 mb-6 rounded-full bg-brand-50 dark:bg-brand-900/10 text-brand-400 dark:text-[#00e3ff]/50 flex items-center justify-center">
+                            <i data-lucide="message-square" class="w-10 h-10"></i>
+                        </div>
+                        <h3 class="text-xl font-bold dark:text-white mb-2" style="color:var(--text-main);">No recent conversations</h3>
+                        <p class="text-sm text-slate-500 dark:text-slate-400 max-w-sm mb-6 pb-2">Reach out and connect with mentors or clubs to start building your network directly.</p>
+                        <button class="px-5 py-2.5 text-sm font-semibold bg-brand-600 hover:bg-brand-700 text-white rounded-lg transition-colors border-none cursor-pointer" onclick="document.querySelector('[data-target=\\'view-mentorship\\']').click()">Find Mentors</button>
+                    </div>
+                </section>
+
+                <!-- Alumni Connect View -->
+                <section id="view-alumni" class="page-view" style="display: none;">
+                    <header class="page-header flex flex-wrap justify-between items-center gap-4 relative z-20 p-6 sm:p-10 pb-0">
+                        <div class="flex items-center justify-between w-full sm:w-auto gap-8">
+                            <h1 style="margin-right:auto">Alumni Directory</h1>
+                            <div class="flex items-center gap-4 relative">
+                                <button class="relative p-2 text-slate-500 hover:text-brand-500 dark:text-slate-400 dark:hover:text-[#00e3ff] transition-colors border-none bg-transparent cursor-pointer tooltip" title="Notifications">
+                                    <i data-lucide="bell" class="w-5 h-5"></i>
+                                </button>
+                                <div class="user-profile relative cursor-pointer group tooltip" title="User Menu">
+                                    <img src="https://i.pravatar.cc/150?img=11" alt="Profile" class="w-10 h-10 rounded-full border-2 border-transparent group-hover:border-brand-500 dark:group-hover:border-[#00e3ff] transition-colors" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex gap-3 w-full lg:w-auto mt-4 sm:mt-0">
+                            <div class="relative flex-1 sm:w-64">
+                                <i data-lucide="search" class="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-slate-400"></i>
+                                <input type="text" placeholder="Search alumni by name, company..." class="w-full bg-slate-50 dark:bg-[#0f191f] border border-slate-200 dark:border-[#1e333b] text-sm rounded-lg pl-9 pr-4 py-2 outline-none focus:border-brand-500 transition-colors dark:text-white" />
+                            </div>
+                            <select class="bg-slate-50 dark:bg-[#0f191f] border border-slate-200 dark:border-[#1e333b] text-sm rounded-lg px-3 py-2 outline-none focus:border-brand-500 transition-colors dark:text-white cursor-pointer" style="border-style: solid;">
+                                <option>All Years</option>
+                                <option>2023</option>
+                                <option>2022</option>
+                                <option>2021</option>
+                                <option>2020</option>
+                            </select>
+                        </div>
+                    </header>
+                    
+                    <div class="p-6 sm:p-10 pt-6">
+                        <!-- Featured Alumni Banner -->
+                        <div class="glass-panel w-full bg-gradient-to-r from-brand-600 to-indigo-600 dark:from-[#0f1d24] dark:to-[#1a1c29] rounded-[24px] overflow-hidden border border-brand-500/20 shadow-lg mb-10 relative">
+                            <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10"></div>
+                            <div class="p-8 sm:p-10 flex flex-col md:flex-row items-center gap-8 relative z-10">
+                                <img src="https://i.pravatar.cc/150?img=33" alt="Featured Alumni" class="w-28 h-28 rounded-full border-4 border-white/20 shadow-xl" />
+                                <div class="flex-1 text-center md:text-left">
+                                    <div class="inline-block px-3 py-1 bg-white/20 rounded-full text-white text-xs font-bold mb-3 tracking-wider uppercase border border-white/30 backdrop-blur-sm">Featured Alumnus</div>
+                                    <h2 class="text-2xl sm:text-3xl font-[800] text-white mb-2 leading-tight">Sarah Jenkins</h2>
+                                    <p class="text-brand-100 font-medium text-base mb-4">Senior Software Engineer at Google • Class of 2019</p>
+                                    <div class="flex flex-wrap justify-center md:justify-start gap-3">
+                                        <button class="btn-featured-message px-5 py-2.5 bg-white text-brand-700 hover:bg-slate-50 font-bold rounded-xl transition-all border-none cursor-pointer shadow-md text-sm flex items-center gap-2">
+                                            <i data-lucide="message-square" class="w-4 h-4"></i> Message
+                                        </button>
+                                        <button class="btn-featured-schedule px-5 py-2.5 bg-white/10 hover:bg-white/20 text-white font-bold rounded-xl transition-all border border-white/20 cursor-pointer text-sm backdrop-blur-sm shadow-sm flex items-center gap-2" data-alumni='{"name":"Sarah Jenkins","role":"Senior Software Engineer","company":"Google","img":"https://i.pravatar.cc/150?img=33"}'>
+                                            <i data-lucide="calendar" class="w-4 h-4"></i> Schedule Chat
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="hidden lg:block w-48 h-48 rounded-full bg-white/5 absolute -right-10 -bottom-10 blur-2xl"></div>
+                            </div>
+                        </div>
+                        <!-- My Schedule Section -->
+                        <div id="my-schedule-container" class="mb-10">
+                            <h3 class="flex items-center justify-between text-[18px] font-bold text-slate-800 dark:text-white mb-6 m-0">
+                                <span class="flex items-center gap-2"><i data-lucide="calendar-check" class="w-5 h-5 text-brand-500 dark:text-[#00e3ff]"></i> My Sessions</span>
+                            </h3>
+                            
+                            <!-- Empty State -->
+                            <div id="my-schedule-empty" class="glass-panel p-8 rounded-[20px] bg-white border border-slate-200 border-dashed dark:bg-[#16262d] dark:border-[#1e333b] flex flex-col items-center justify-center text-center shadow-sm">
+                                <i data-lucide="calendar-x" class="w-12 h-12 text-slate-300 dark:text-slate-600 mb-3"></i>
+                                <h4 class="text-slate-600 dark:text-slate-300 font-bold mb-1">No sessions scheduled yet</h4>
+                                <p class="text-sm text-slate-500 dark:text-slate-400 m-0">Book a chat with featured alumni to see your upcoming meetings here.</p>
+                            </div>
+
+                            <!-- Scheduled Cards Grid -->
+                            <div id="my-schedule-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 hidden">
+                                <!-- JS Injected Sessions -->
+                            </div>
+                        </div>
+
+                        <!-- Alumni Grid Section -->
+                        <h3 class="flex items-center gap-2 text-[18px] font-bold text-slate-800 dark:text-white mb-6 m-0">
+                            <i data-lucide="users" class="w-5 h-5 text-brand-500 dark:text-[#00e3ff]"></i> Discover Alumni
+                        </h3>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                            <!-- Card 1 -->
+                            <div class="glass-panel p-5 rounded-[20px] bg-white dark:bg-[#16262d] border border-slate-100 dark:border-[#1e333b] hover:border-brand-300 dark:hover:border-brand-500/50 shadow-sm transition-all group flex flex-col justify-between hover:shadow-md cursor-pointer">
+                                <div>
+                                    <div class="flex justify-between items-start mb-4">
+                                        <img src="https://i.pravatar.cc/150?img=68" class="w-14 h-14 rounded-[14px] border-2 border-slate-50 dark:border-[#0f191f] shadow-sm transform group-hover:scale-105 transition-transform" alt="Alumni" />
+                                        <span class="text-xs font-bold text-slate-500 bg-slate-100 dark:bg-[#0f191f] dark:text-slate-400 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-[#1e333b]">2021</span>
+                                    </div>
+                                    <h4 class="text-lg font-bold text-slate-800 dark:text-white mb-1 leading-tight">Alex Rivera</h4>
+                                    <p class="text-[13px] font-medium text-brand-600 dark:text-[#00e3ff] mb-1">Product Manager</p>
+                                    <p class="text-[13px] text-slate-500 dark:text-slate-400 font-medium mb-4 flex items-center gap-1.5"><i data-lucide="briefcase" class="w-3.5 h-3.5"></i> Microsoft</p>
+                                    
+                                    <div class="flex flex-wrap gap-1.5 mb-5">
+                                        <span class="text-[11px] font-semibold px-2.5 py-1 bg-[#eff6ff] text-blue-600 dark:bg-blue-900/20 dark:text-blue-400 rounded-md">Product Strategy</span>
+                                        <span class="text-[11px] font-semibold px-2.5 py-1 bg-[#eff6ff] text-blue-600 dark:bg-blue-900/20 dark:text-blue-400 rounded-md">Agile</span>
+                                    </div>
+                                </div>
+                                <div class="pt-4 border-t border-slate-100 dark:border-[#1e333b]/50 grid grid-cols-2 gap-2">
+                                    <button class="btn-alumni-profile py-2.5 rounded-lg font-bold text-[13px] text-slate-700 bg-slate-50 hover:bg-slate-100 dark:bg-[#0f191f] dark:text-slate-300 dark:hover:bg-slate-800 transition-colors border-none cursor-pointer" data-alumni='{"name":"Alex Rivera","role":"Product Manager","company":"Microsoft","skills":["Product Strategy","Agile"],"year":"2021"}'>Profile</button>
+                                    <button class="btn-alumni-connect py-2.5 rounded-lg font-bold text-[13px] text-white bg-brand-600 hover:bg-brand-700 shadow-sm border-none transition-colors cursor-pointer flex items-center justify-center gap-1.5"><i data-lucide="link" class="w-3.5 h-3.5"></i> Connect</button>
+                                </div>
+                            </div>
+                            
+                            <!-- Card 2 -->
+                            <div class="glass-panel p-5 rounded-[20px] bg-white dark:bg-[#16262d] border border-slate-100 dark:border-[#1e333b] hover:border-brand-300 dark:hover:border-brand-500/50 shadow-sm transition-all group flex flex-col justify-between hover:shadow-md cursor-pointer">
+                                <div>
+                                    <div class="flex justify-between items-start mb-4">
+                                        <img src="https://i.pravatar.cc/150?img=12" class="w-14 h-14 rounded-[14px] border-2 border-slate-50 dark:border-[#0f191f] shadow-sm transform group-hover:scale-105 transition-transform" alt="Alumni" />
+                                        <span class="text-xs font-bold text-slate-500 bg-slate-100 dark:bg-[#0f191f] dark:text-slate-400 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-[#1e333b]">2022</span>
+                                    </div>
+                                    <h4 class="text-lg font-bold text-slate-800 dark:text-white mb-1 leading-tight">David Chen</h4>
+                                    <p class="text-[13px] font-medium text-brand-600 dark:text-[#00e3ff] mb-1">Data Scientist</p>
+                                    <p class="text-[13px] text-slate-500 dark:text-slate-400 font-medium mb-4 flex items-center gap-1.5"><i data-lucide="briefcase" class="w-3.5 h-3.5"></i> Meta</p>
+                                    
+                                    <div class="flex flex-wrap gap-1.5 mb-5">
+                                        <span class="text-[11px] font-semibold px-2.5 py-1 bg-[#eff6ff] text-blue-600 dark:bg-blue-900/20 dark:text-blue-400 rounded-md">Machine Learning</span>
+                                        <span class="text-[11px] font-semibold px-2.5 py-1 bg-[#eff6ff] text-blue-600 dark:bg-blue-900/20 dark:text-blue-400 rounded-md">Python</span>
+                                    </div>
+                                </div>
+                                <div class="pt-4 border-t border-slate-100 dark:border-[#1e333b]/50 grid grid-cols-2 gap-2">
+                                    <button class="btn-alumni-profile py-2.5 rounded-lg font-bold text-[13px] text-slate-700 bg-slate-50 hover:bg-slate-100 dark:bg-[#0f191f] dark:text-slate-300 dark:hover:bg-slate-800 transition-colors border-none cursor-pointer" data-alumni='{"name":"David Chen","role":"Data Scientist","company":"Meta","skills":["Machine Learning","Python"],"year":"2022"}'>Profile</button>
+                                    <button class="btn-alumni-connect py-2.5 rounded-lg font-bold text-[13px] text-slate-400 bg-slate-100 dark:bg-[#1e333b] border-none cursor-pointer flex items-center justify-center gap-1.5"><i data-lucide="clock" class="w-3.5 h-3.5"></i> Pending</button>
+                                </div>
+                            </div>
+
+                            <!-- Card 3 -->
+                            <div class="glass-panel p-5 rounded-[20px] bg-white dark:bg-[#16262d] border border-slate-100 dark:border-[#1e333b] hover:border-brand-300 dark:hover:border-brand-500/50 shadow-sm transition-all group flex flex-col justify-between hover:shadow-md cursor-pointer">
+                                <div>
+                                    <div class="flex justify-between items-start mb-4">
+                                        <div class="w-14 h-14 rounded-[14px] bg-gradient-to-br from-purple-500 to-indigo-500 flex items-center justify-center text-white text-xl font-bold shadow-sm transform group-hover:scale-105 transition-transform">
+                                            EW
+                                        </div>
+                                        <span class="text-xs font-bold text-slate-500 bg-slate-100 dark:bg-[#0f191f] dark:text-slate-400 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-[#1e333b]">2018</span>
+                                    </div>
+                                    <h4 class="text-lg font-bold text-slate-800 dark:text-white mb-1 leading-tight">Emily Wong</h4>
+                                    <p class="text-[13px] font-medium text-brand-600 dark:text-[#00e3ff] mb-1">UX Designer</p>
+                                    <p class="text-[13px] text-slate-500 dark:text-slate-400 font-medium mb-4 flex items-center gap-1.5"><i data-lucide="briefcase" class="w-3.5 h-3.5"></i> Airbnb</p>
+                                    
+                                    <div class="flex flex-wrap gap-1.5 mb-5">
+                                        <span class="text-[11px] font-semibold px-2.5 py-1 bg-[#eff6ff] text-blue-600 dark:bg-blue-900/20 dark:text-blue-400 rounded-md">Figma</span>
+                                        <span class="text-[11px] font-semibold px-2.5 py-1 bg-[#eff6ff] text-blue-600 dark:bg-blue-900/20 dark:text-blue-400 rounded-md">User Research</span>
+                                    </div>
+                                </div>
+                                <div class="pt-4 border-t border-slate-100 dark:border-[#1e333b]/50 grid grid-cols-2 gap-2">
+                                    <button class="btn-alumni-profile py-2.5 rounded-lg font-bold text-[13px] text-slate-700 bg-slate-50 hover:bg-slate-100 dark:bg-[#0f191f] dark:text-slate-300 dark:hover:bg-slate-800 transition-colors border-none cursor-pointer" data-alumni='{"name":"Emily Wong","role":"UX Designer","company":"Airbnb","skills":["Figma","User Research"],"year":"2018"}'>Profile</button>
+                                    <button class="btn-alumni-connect py-2.5 rounded-lg font-bold text-[13px] text-white bg-brand-600 hover:bg-brand-700 shadow-sm border-none transition-colors cursor-pointer flex items-center justify-center gap-1.5"><i data-lucide="link" class="w-3.5 h-3.5"></i> Connect</button>
+                                </div>
+                            </div>
+
+                            <!-- Card 4 -->
+                            <div class="glass-panel p-5 rounded-[20px] bg-white dark:bg-[#16262d] border border-slate-100 dark:border-[#1e333b] hover:border-brand-300 dark:hover:border-brand-500/50 shadow-sm transition-all group flex flex-col justify-between hover:shadow-md cursor-pointer">
+                                <div>
+                                    <div class="flex justify-between items-start mb-4">
+                                        <img src="https://i.pravatar.cc/150?img=52" class="w-14 h-14 rounded-[14px] border-2 border-slate-50 dark:border-[#0f191f] shadow-sm transform group-hover:scale-105 transition-transform" alt="Alumni" />
+                                        <span class="text-xs font-bold text-slate-500 bg-slate-100 dark:bg-[#0f191f] dark:text-slate-400 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-[#1e333b]">2020</span>
+                                    </div>
+                                    <h4 class="text-lg font-bold text-slate-800 dark:text-white mb-1 leading-tight">Marcus Johnson</h4>
+                                    <p class="text-[13px] font-medium text-brand-600 dark:text-[#00e3ff] mb-1">Backend Engineer</p>
+                                    <p class="text-[13px] text-slate-500 dark:text-slate-400 font-medium mb-4 flex items-center gap-1.5"><i data-lucide="briefcase" class="w-3.5 h-3.5"></i> Stripe</p>
+                                    
+                                    <div class="flex flex-wrap gap-1.5 mb-5">
+                                        <span class="text-[11px] font-semibold px-2.5 py-1 bg-[#eff6ff] text-blue-600 dark:bg-blue-900/20 dark:text-blue-400 rounded-md">Go</span>
+                                        <span class="text-[11px] font-semibold px-2.5 py-1 bg-[#eff6ff] text-blue-600 dark:bg-blue-900/20 dark:text-blue-400 rounded-md">Distributed Systems</span>
+                                    </div>
+                                </div>
+                                <div class="pt-4 border-t border-slate-100 dark:border-[#1e333b]/50 grid grid-cols-2 gap-2">
+                                    <button class="btn-alumni-profile py-2.5 rounded-lg font-bold text-[13px] text-slate-700 bg-slate-50 hover:bg-slate-100 dark:bg-[#0f191f] dark:text-slate-300 dark:hover:bg-slate-800 transition-colors border-none cursor-pointer" data-alumni='{"name":"Marcus Johnson","role":"Backend Engineer","company":"Stripe","skills":["Go","Distributed Systems"],"year":"2020"}'>Profile</button>
+                                    <button class="btn-alumni-connect py-2.5 rounded-lg font-bold text-[13px] text-brand-600 bg-brand-50 hover:bg-brand-100 dark:bg-brand-900/20 dark:text-[#00e3ff] dark:hover:bg-brand-900/40 shadow-sm border-none transition-colors cursor-pointer flex items-center justify-center gap-1.5"><i data-lucide="check-circle" class="w-3.5 h-3.5"></i> Connected</button>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Settings View -->
+                <section id="view-settings" class="page-view p-6 sm:p-10 max-w-6xl mx-auto h-full overflow-y-auto w-full" style="display: none;">
+                    
+                    <div class="glass-panel p-6 rounded-[24px] flex items-center gap-6 mb-8 bg-white dark:bg-[#16262d] border border-slate-100 dark:border-[#1e333b] shadow-sm w-full">
+                        <div class="w-16 h-16 rounded-[20px] bg-gradient-to-br from-slate-400 to-slate-600 flex items-center justify-center shadow-[0_4px_14px_rgba(100,116,139,0.3)] shrink-0">
+                            <i data-lucide="settings" class="text-white w-8 h-8"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-[22px] font-[800] text-slate-800 dark:text-white mb-1.5 leading-tight" style="margin-bottom: 4px;">Settings</h2>
+                            <p class="text-[15px] font-medium text-slate-500 dark:text-slate-400 m-0">Manage your preferences and account settings</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        
+                        <!-- Left Column -->
+                        <div class="space-y-8">
+                            
+                            <!-- Section A: Appearance -->
+                            <div class="glass-panel p-6 rounded-[24px] bg-white dark:bg-[#16262d] border border-slate-100 dark:border-[#1e333b] shadow-sm">
+                                <h3 class="flex items-center gap-2 text-[18px] font-bold text-slate-800 dark:text-white mb-6"><i data-lucide="palette" class="w-5 h-5 text-brand-500 dark:text-[#00e3ff]"></i> Appearance</h3>
+                                
+                                <div class="space-y-4">
+                                    <div class="flex items-center justify-between">
+                                        <div>
+                                            <h4 class="text-[15px] font-bold text-slate-800 dark:text-white m-0 leading-tight">Dark Mode</h4>
+                                            <p class="text-[13px] text-slate-500 m-0 mt-0.5">Toggle dark/light theme</p>
+                                        </div>
+                                        <label class="relative inline-flex items-center cursor-pointer">
+                                            <input type="checkbox" checked class="sr-only peer" onchange="document.documentElement.classList.toggle('dark')">
+                                            <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-slate-600 peer-checked:bg-brand-500"></div>
+                                        </label>
+                                    </div>
+                                    
+                                    <div class="pt-4 border-t border-slate-100 dark:border-[#1e333b]/50">
+                                        <h4 class="text-[15px] font-bold text-slate-800 dark:text-white mb-2 leading-tight">Font Size</h4>
+                                        <select class="w-full bg-slate-50 dark:bg-[#0f191f] border border-slate-200 dark:border-[#1e333b] text-sm rounded-lg px-3 py-2 outline-none focus:border-brand-500 transition-colors dark:text-white cursor-pointer" style="border-style: solid;" onchange="document.body.style.zoom = this.value;">
+                                            <option value="0.9">Small</option>
+                                            <option value="1" selected>Medium (Default)</option>
+                                            <option value="1.1">Large</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Section B: Personal Notes -->
+                            <div class="glass-panel p-6 rounded-[24px] bg-white dark:bg-[#16262d] border border-slate-100 dark:border-[#1e333b] shadow-sm">
+                                <h3 class="flex items-center gap-2 text-[18px] font-bold text-slate-800 dark:text-white mb-6"><i data-lucide="edit-3" class="w-5 h-5 text-brand-500 dark:text-[#00e3ff]"></i> Personal Notes</h3>
+                                <textarea class="w-full bg-slate-50 dark:bg-[#0f191f] border border-slate-200 dark:border-[#1e333b] text-sm rounded-lg px-4 py-3 outline-none focus:border-brand-500 transition-colors dark:text-white resize-y min-h-[120px] mb-4" placeholder="Write your notes here..."></textarea>
+                                <button class="w-full py-2.5 text-sm font-semibold bg-brand-600 hover:bg-brand-700 text-white rounded-lg transition-colors border-none cursor-pointer flex justify-center items-center gap-2" onclick="window.showToast('Notes saved successfully', 'success')">
+                                    <i data-lucide="save" class="w-4 h-4"></i> Save Notes
+                                </button>
+                            </div>
+
+                        </div>
+
+                        <!-- Right Column -->
+                        <div class="space-y-8">
+                            
+                            <!-- Section C: Notifications -->
+                            <div class="glass-panel p-6 rounded-[24px] bg-white dark:bg-[#16262d] border border-slate-100 dark:border-[#1e333b] shadow-sm">
+                                <h3 class="flex items-center gap-2 text-[18px] font-bold text-slate-800 dark:text-white mb-6"><i data-lucide="bell" class="w-5 h-5 text-brand-500 dark:text-[#00e3ff]"></i> Notifications</h3>
+                                
+                                <div class="space-y-4">
+                                    <div class="flex items-center justify-between">
+                                        <div>
+                                            <h4 class="text-[15px] font-bold text-slate-800 dark:text-white m-0 leading-tight">New Messages</h4>
+                                            <p class="text-[13px] text-slate-500 m-0 mt-0.5">Receive alerts for new chats</p>
+                                        </div>
+                                        <label class="relative inline-flex items-center cursor-pointer">
+                                            <input type="checkbox" checked class="sr-only peer">
+                                            <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-slate-600 peer-checked:bg-brand-500"></div>
+                                        </label>
+                                    </div>
+                                    <div class="flex items-center justify-between">
+                                        <div>
+                                            <h4 class="text-[15px] font-bold text-slate-800 dark:text-white m-0 leading-tight">Mentorship Requests</h4>
+                                            <p class="text-[13px] text-slate-500 m-0 mt-0.5">Alerts when someone wants to connect</p>
+                                        </div>
+                                        <label class="relative inline-flex items-center cursor-pointer">
+                                            <input type="checkbox" checked class="sr-only peer">
+                                            <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-slate-600 peer-checked:bg-brand-500"></div>
+                                        </label>
+                                    </div>
+                                    <div class="flex items-center justify-between">
+                                        <div>
+                                            <h4 class="text-[15px] font-bold text-slate-800 dark:text-white m-0 leading-tight">Club Updates</h4>
+                                            <p class="text-[13px] text-slate-500 m-0 mt-0.5">Announcements from your joined clubs</p>
+                                        </div>
+                                        <label class="relative inline-flex items-center cursor-pointer">
+                                            <input type="checkbox" class="sr-only peer">
+                                            <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-slate-600 peer-checked:bg-brand-500"></div>
+                                        </label>
+                                    </div>
+                                    <div class="flex items-center justify-between">
+                                        <div>
+                                            <h4 class="text-[15px] font-bold text-slate-800 dark:text-white m-0 leading-tight">Opportunities Alerts</h4>
+                                            <p class="text-[13px] text-slate-500 m-0 mt-0.5">Emails about internships and jobs</p>
+                                        </div>
+                                        <label class="relative inline-flex items-center cursor-pointer">
+                                            <input type="checkbox" checked class="sr-only peer">
+                                            <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-slate-600 peer-checked:bg-brand-500"></div>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Section D & E: Account and Privacy -->
+                            <div class="glass-panel p-6 rounded-[24px] bg-white dark:bg-[#16262d] border border-slate-100 dark:border-[#1e333b] shadow-sm">
+                                <h3 class="flex items-center gap-2 text-[18px] font-bold text-slate-800 dark:text-white mb-6"><i data-lucide="shield" class="w-5 h-5 text-brand-500 dark:text-[#00e3ff]"></i> Account & Privacy</h3>
+                                
+                                <div class="space-y-4">
+                                    <div>
+                                        <h4 class="text-[13px] font-bold text-slate-500 dark:text-slate-400 mb-1.5 leading-tight">Display Name</h4>
+                                        <input type="text" value="John Smith" class="w-full bg-slate-50 dark:bg-[#0f191f] border border-slate-200 dark:border-[#1e333b] text-[15px] font-medium rounded-lg px-3 py-2 outline-none focus:border-brand-500 transition-colors dark:text-white" />
+                                    </div>
+                                    <div>
+                                        <h4 class="text-[13px] font-bold text-slate-500 dark:text-slate-400 mb-1.5 leading-tight">Email Address</h4>
+                                        <input type="text" readonly value="john.smith@college.edu" class="w-full bg-slate-100 dark:bg-[#0f191f] border border-slate-200 dark:border-[#1e333b] text-[15px] text-slate-500 font-medium rounded-lg px-3 py-2 outline-none cursor-not-allowed dark:text-slate-400 opacity-80" />
+                                    </div>
+                                    <div class="pt-4 border-t border-slate-100 dark:border-[#1e333b]/50">
+                                        <div class="flex items-center justify-between mb-4">
+                                            <div>
+                                                <h4 class="text-[15px] font-bold text-slate-800 dark:text-white m-0 leading-tight">Profile Visibility</h4>
+                                                <p class="text-[13px] text-slate-500 m-0 mt-0.5">Let others find your profile</p>
+                                            </div>
+                                            <select class="bg-slate-50 dark:bg-[#0f191f] border border-slate-200 dark:border-[#1e333b] text-sm rounded-lg px-3 py-1 outline-none focus:border-brand-500 transition-colors dark:text-white cursor-pointer" style="border-style: solid;">
+                                                <option selected>Public</option>
+                                                <option>Private</option>
+                                            </select>
+                                        </div>
+                                        <div class="flex items-center justify-between">
+                                            <div>
+                                                <h4 class="text-[15px] font-bold text-slate-800 dark:text-white m-0 leading-tight">Allow Connection Requests</h4>
+                                            </div>
+                                            <label class="relative inline-flex items-center cursor-pointer">
+                                                <input type="checkbox" checked class="sr-only peer">
+                                                <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-slate-600 peer-checked:bg-brand-500"></div>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Section F: Actions -->
+                            <div class="grid grid-cols-2 gap-4 mt-8">
+                                <button class="py-3 text-sm font-semibold bg-brand-600 hover:bg-brand-700 text-white rounded-xl transition-colors border-none cursor-pointer flex justify-center items-center gap-2 shadow-sm" onclick="window.showToast('Settings saved successfully', 'success')">
+                                    <i data-lucide="check" class="w-4 h-4"></i> Save Changes
+                                </button>
+                                <button class="global-logout-btn py-3 text-sm font-semibold bg-red-50 hover:bg-red-100 text-red-600 dark:bg-red-900/20 dark:text-red-400 dark:hover:bg-red-900/40 border border-red-100 dark:border-red-900/50 rounded-xl transition-colors cursor-pointer flex justify-center items-center gap-2 shadow-sm">
+                                    <i data-lucide="log-out" class="w-4 h-4"></i> Logout
+                                </button>
+                            </div>
+
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- AI Assistant View -->
+                <section id="view-assistant" class="page-view p-6 sm:p-10 max-w-6xl mx-auto h-full overflow-y-auto w-full" style="display: none;">
+                    <div class="glass-panel p-6 rounded-[24px] flex items-center gap-6 mb-6 bg-white dark:bg-[#16262d] border border-slate-100 dark:border-[#1e333b] shadow-sm w-full">
+                        <div class="w-16 h-16 rounded-[20px] bg-gradient-to-br from-[#6366f1] to-[#a855f7] flex items-center justify-center shadow-[0_4px_14px_rgba(168,85,247,0.3)] shrink-0">
+                            <i data-lucide="sparkles" class="text-white w-8 h-8"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-[22px] font-[800] text-slate-800 dark:text-white mb-1.5 leading-tight" style="margin-bottom: 4px;">AI Assistant</h2>
+                            <p class="text-[15px] font-medium text-slate-500 dark:text-slate-400 m-0">Your personal academic AI helper</p>
+                        </div>
+                    </div>
+
+                    <!-- Quick Prompts Row -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                        <div class="ai-prompt-card glass-panel p-5 py-6 rounded-2xl bg-white dark:bg-[#16262d] border border-slate-100 dark:border-[#1e333b] shadow-sm cursor-pointer hover:border-blue-400 transition-colors" data-prompt="explain">
+                            <div class="w-11 h-11 rounded-xl bg-[#3b82f6] text-white flex items-center justify-center mb-4">
+                                <i data-lucide="code" class="w-5 h-5"></i>
+                            </div>
+                            <h4 class="font-bold text-[15px] text-slate-800 dark:text-white">Explain this code</h4>
+                        </div>
+                        <div class="ai-prompt-card glass-panel p-5 py-6 rounded-2xl bg-white dark:bg-[#16262d] border border-slate-100 dark:border-[#1e333b] shadow-sm cursor-pointer hover:border-purple-400 transition-colors" data-prompt="algo">
+                            <div class="w-11 h-11 rounded-xl bg-[#a855f7] text-white flex items-center justify-center mb-4">
+                                <i data-lucide="help-circle" class="w-5 h-5"></i>
+                            </div>
+                            <h4 class="font-bold text-[15px] text-slate-800 dark:text-white">Help with algorithm</h4>
+                        </div>
+                        <div class="ai-prompt-card glass-panel p-5 py-6 rounded-2xl bg-white dark:bg-[#16262d] border border-slate-100 dark:border-[#1e333b] shadow-sm cursor-pointer hover:border-pink-400 transition-colors" data-prompt="ideas">
+                            <div class="w-11 h-11 rounded-xl bg-[#ec4899] text-white flex items-center justify-center mb-4">
+                                <i data-lucide="lightbulb" class="w-5 h-5"></i>
+                            </div>
+                            <h4 class="font-bold text-[15px] text-slate-800 dark:text-white">Project ideas</h4>
+                        </div>
+                        <div class="ai-prompt-card glass-panel p-5 py-6 rounded-2xl bg-white dark:bg-[#16262d] border border-slate-100 dark:border-[#1e333b] shadow-sm cursor-pointer hover:border-green-400 transition-colors" data-prompt="debug">
+                            <div class="w-11 h-11 rounded-xl bg-[#10b981] text-white flex items-center justify-center mb-4">
+                                <i data-lucide="sparkles" class="w-5 h-5"></i>
+                            </div>
+                            <h4 class="font-bold text-[15px] text-slate-800 dark:text-white">Debug my code</h4>
+                        </div>
+                    </div>
+
+                    <!-- Chat Box Area -->
+                    <div class="glass-panel p-6 rounded-[24px] bg-white dark:bg-[#16262d] border border-slate-100 dark:border-[#1e333b] shadow-sm w-full mb-6">
+                        <div id="ai-chat-history" class="chat-history space-y-6 flex-1 overflow-y-auto w-full pt-2 min-h-[300px] max-h-[500px] scroll-smooth pr-2">
+                            <!-- AI Message -->
+                            <div class="flex gap-4">
+                                <div class="bg-transparent rounded-2xl border-none">
+                                    <div class="flex items-center gap-2 mb-3 text-[#a855f7] dark:text-[#c084fc] font-bold text-sm tracking-wide">
+                                        <i data-lucide="sparkles" class="w-4 h-4"></i> AI Assistant
+                                    </div>
+                                    <p class="text-slate-600 dark:text-slate-300 m-0 leading-relaxed font-medium text-[15px] max-w-3xl">Hello! I'm your AI Assistant. I can help you with code, assignments, research questions, and more. What would you like to work on today?</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                        
+                    <!-- Input Form -->
+                    <div id="ai-input-section" class="glass-panel p-4 rounded-[24px] bg-white dark:bg-[#16262d] border border-slate-100 dark:border-[#1e333b] shadow-sm w-full transition-all outline-none" tabindex="-1">
+                         <div class="bg-slate-50 dark:bg-[#0f191f] rounded-2xl flex items-center gap-4 p-2 relative h-16 shrink-0 border border-transparent focus-within:border-purple-400 dark:focus-within:border-purple-600 transition-colors">
+                             <input type="text" id="ai-chat-input" class="w-full h-full bg-transparent border-none outline-none px-4 text-slate-800 dark:text-white font-medium placeholder-slate-400" placeholder="Ask anything... (Shift + Enter for new line)">
+                             <button id="ai-chat-submit" class="w-12 h-12 rounded-xl bg-gradient-to-r from-[#8b5cf6] to-[#c084fc] text-white flex items-center justify-center shrink-0 border-none cursor-pointer shadow-md hover:opacity-90 transition-transform hover:scale-105 active:scale-95">
+                                 <i data-lucide="send" class="w-5 h-5"></i>
+                             </button>
+                         </div>
+                         <div class="flex items-center gap-2 mt-4 ml-2 pb-1">
+                             <i data-lucide="lightbulb" class="w-4 h-4 text-slate-400"></i>
+                             <span class="text-xs text-slate-500 font-medium tracking-wide">Tip: Be specific with your questions for better responses</span>
+                         </div>
+                    </div>
+                </section>
+
+                <!-- Profile View -->
+                <section id="view-profile" class="page-view p-6 sm:p-10 max-w-6xl mx-auto h-full overflow-y-auto w-full" style="display: none;">
+                    
+                    <div class="glass-panel w-full bg-white dark:bg-[#16262d] rounded-[24px] overflow-hidden border border-slate-100 dark:border-[#1e333b] shadow-sm mb-8">
+                        <!-- Banner -->
+                        <div class="h-48 w-full bg-gradient-to-r from-[#60a5fa] to-[#d946ef]"></div>
+                        
+                        <!-- Profile Header -->
+                        <div class="px-8 pb-8 relative">
+                            <!-- Avatar -->
+                            <div class="absolute -top-16 left-8">
+                                <div class="w-[120px] h-[120px] rounded-[24px] bg-gradient-to-br from-[#8b5cf6] to-[#d946ef] flex items-center justify-center border-[6px] border-white dark:border-[#16262d] shadow-sm">
+                                    <span class="text-[40px] font-bold text-white tracking-wider">JS</span>
+                                </div>
+                            </div>
+                            
+                            <!-- Header Content -->
+                            <div class="ml-[144px] pt-4 flex justify-between items-start">
+                                <div>
+                                    <h1 class="text-3xl font-[800] text-slate-800 dark:text-white m-0 tracking-tight" id="profile-name-display">John Smith</h1>
+                                    <p class="text-slate-500 dark:text-slate-400 font-medium text-[16px] mt-1.5 mb-0" id="profile-title-display">Computer Science • Senior</p>
+                                </div>
+                                <button class="btn-profile-edit px-6 py-2.5 rounded-full bg-[#8b5cf6] hover:bg-[#7c3aed] text-white font-bold flex items-center gap-2 border-none cursor-pointer shadow-[0_4px_14px_rgba(139,92,246,0.3)] transition-colors text-[14px]">
+                                    <i data-lucide="edit-3" class="w-4 h-4 text-white"></i> Edit Profile
+                                </button>
+                            </div>
+                            
+                            <!-- Bio & Info -->
+                            <div class="mt-8">
+                                <p class="text-slate-600 dark:text-slate-300 font-medium mb-6 max-w-3xl leading-relaxed text-[15px]" id="profile-bio-display">
+                                    Passionate about AI/ML and full-stack development. Always excited to learn new technologies and collaborate on innovative projects.
+                                </p>
+                                
+                                <div class="flex items-center gap-6 text-[14px] text-slate-500 dark:text-slate-400 font-medium mb-8">
+                                    <div class="flex items-center gap-1.5"><i data-lucide="map-pin" class="w-4 h-4"></i> <span id="profile-loc-display">Boston, MA</span></div>
+                                    <div class="flex items-center gap-1.5 text-blue-500 hover:underline cursor-pointer"><i data-lucide="link" class="w-4 h-4"></i> <span id="profile-web-display">johnsmith.dev</span></div>
+                                    <div class="flex items-center gap-1.5"><i data-lucide="calendar" class="w-4 h-4"></i> Joined August 2022</div>
+                                </div>
+                                
+                                <div class="flex items-center gap-10">
+                                    <div class="flex flex-col"><span class="text-2xl font-[800] text-slate-800 dark:text-white leading-none mb-1">47</span><span class="text-slate-500 font-medium text-[13px]">Posts</span></div>
+                                    <div class="flex flex-col"><span class="text-2xl font-[800] text-slate-800 dark:text-white leading-none mb-1">328</span><span class="text-slate-500 font-medium text-[13px]">Connections</span></div>
+                                    <div class="flex flex-col"><span class="text-2xl font-[800] text-slate-800 dark:text-white leading-none mb-1">12</span><span class="text-slate-500 font-medium text-[13px]">Projects</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        
+                        <!-- Left Column (Skills & Achievements) -->
+                        <div class="space-y-6">
+                            <!-- Skills -->
+                            <div class="glass-panel p-6 rounded-[24px] bg-white dark:bg-[#16262d] border border-slate-100 dark:border-[#1e333b] shadow-sm">
+                                <h3 class="flex justify-between items-center text-lg font-bold text-slate-800 dark:text-white mb-5">
+                                    <span class="flex items-center gap-2"><i data-lucide="code-2" class="text-blue-500 w-5 h-5"></i> Skills</span>
+                                </h3>
+                                <div class="flex flex-wrap gap-2.5" id="profile-skills-grid">
+                                    <!-- Rendered dynamically -->
+                                </div>
+                                <div class="mt-4 flex items-center gap-2">
+                                    <input type="text" id="add-skill-input" placeholder="Add a skill..." class="w-full min-w-0 flex-1 bg-slate-50 dark:bg-[#0f191f] border border-slate-200 dark:border-[#1e333b] text-[13px] rounded-lg px-3 py-1.5 outline-none focus:border-brand-500 transition-colors dark:text-white" />
+                                    <button id="btn-add-skill" class="shrink-0 px-3 py-1.5 bg-[#eff6ff] text-blue-600 hover:bg-blue-100 dark:bg-blue-900/40 dark:text-blue-400 dark:hover:bg-blue-900/60 rounded-lg font-bold text-[13px] transition-colors cursor-pointer border-none"><i data-lucide="plus" class="w-4 h-4"></i></button>
+                                </div>
+                            </div>
+                            
+                            <!-- Achievements -->
+                            <div class="glass-panel p-6 rounded-[24px] bg-white dark:bg-[#16262d] border border-slate-100 dark:border-[#1e333b] shadow-sm">
+                                <h3 class="flex justify-between items-center text-lg font-bold text-slate-800 dark:text-white mb-5">
+                                    <span class="flex items-center gap-2"><i data-lucide="award" class="text-purple-500 w-5 h-5"></i> Achievements</span>
+                                </h3>
+                                <div class="space-y-5" id="profile-achievements-grid">
+                                    <!-- Rendered dynamically -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Column (Projects) -->
+                        <div class="md:col-span-2">
+                            <div class="glass-panel p-6 sm:p-8 rounded-[24px] bg-white dark:bg-[#16262d] border border-slate-100 dark:border-[#1e333b] shadow-sm h-full">
+                                <h3 class="flex justify-between items-center text-lg font-bold text-slate-800 dark:text-white mb-6">
+                                    <span class="flex items-center gap-2"><i data-lucide="briefcase" class="text-[#a855f7] w-5 h-5"></i> Projects</span>
+                                    <button class="btn-profile-add-project px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-[#a855f7] hover:bg-[#9333ea] shadow-sm transition-all border-none cursor-pointer flex items-center gap-1.5"><i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Project</button>
+                                </h3>
+                                
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5" id="profile-projects-grid">
+                                    <!-- Rendered dynamically -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        const Icon = ({ name, className }) => {
+            const iconRef = React.useRef(null);
+            useEffect(() => {
+                if (iconRef.current && lucide.icons[name]) {
+                    try {
+                        const iconNode = lucide.createElement(lucide.icons[name]);
+                        if (iconNode) {
+                            iconRef.current.innerHTML = '';
+                            iconRef.current.appendChild(iconNode);
+                            if(className) {
+                                const svg = iconRef.current.querySelector('svg');
+                                if(svg) {
+                                    className.split(/\s+/).filter(Boolean).forEach(c => svg.classList.add(c));
+                                }
+                            }
+                        }
+                    } catch (e) {
+                        console.error("Lucide Icon Error:", e);
+                    }
+                }
+            }, [name, className]);
+            return <span ref={iconRef} className={className} style={{display: 'inline-flex', alignItems: 'center', justifyContent: 'center'}}></span>;
+        };
+
+        const CampusConnectLogin = () => {
+            const [role, setRole] = useState('student');
+            const [view, setView] = useState('login'); // 'login' or 'signup'
+            const [isAuthenticating, setIsAuthenticating] = useState(false);
+            const [isDark, setIsDark] = useState(true);
+            const [errorMsg, setErrorMsg] = useState('');
+            
+            const [formData, setFormData] = useState({
+                email: '', password: '', confirmPassword: '', fullName: '', usn: '', department: '', year: '', graduationYear: '', company: '', skills: ''
+            });
+
+            // Sync theme on mount
+            useEffect(() => {
+                setIsDark(document.documentElement.classList.contains('dark'));
+            }, []);
+
+            const toggleTheme = () => {
+                const html = document.documentElement;
+                if (html.classList.contains('dark')) {
+                    html.classList.remove('dark');
+                    setIsDark(false);
+                } else {
+                    html.classList.add('dark');
+                    setIsDark(true);
+                }
+            };
+
+            const roles = [
+                { id: 'student', label: 'Student', icon: 'GraduationCap' },
+                { id: 'alumni', label: 'Senior / Alumni', icon: 'Briefcase' },
+                { id: 'admin', label: 'Admin', icon: 'ShieldCheck' }
+            ];
+
+            const handleInputChange = (e) => {
+                setFormData({...formData, [e.target.name]: e.target.value});
+            };
+
+            const transitionToDashboard = () => {
+                document.getElementById('view-auth').style.display = 'none';
+                document.getElementById('app-layout').style.display = 'flex';
+                if(window.lucide) window.lucide.createIcons();
+            };
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                setErrorMsg('');
+                
+                if (view === 'signup' && role !== 'admin') {
+                    if (formData.password !== formData.confirmPassword) {
+                        setErrorMsg("Passwords do not match");
+                        return;
+                    }
+                }
+                
+                setIsAuthenticating(true);
+                setTimeout(() => {
+                    setIsAuthenticating(false);
+                    if (view === 'signup' && role !== 'admin') {
+                        setView('onboarding');
+                    } else {
+                        transitionToDashboard();
+                    }
+                }, 800);
+            };
+
+            const renderInput = (label, name, type, icon, placeholder, required) => {
+                const isReq = required !== false;
+                return (
+                    <div style={{marginBottom: '16px'}}>
+                        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">{label}</label>
+                        <div className="relative">
+                            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <Icon name={icon} className="h-5 w-5 text-slate-400" />
+                            </div>
+                            <input
+                                type={type}
+                                name={name}
+                                required={isReq}
+                                className={`block w-full pl-10 pr-3 py-2.5 border ${errorMsg && (name==='password' || name==='confirmPassword') ? 'border-red-500' : 'border-slate-300 dark:border-[#1e333b]'} rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 sm:text-sm text-slate-900 dark:text-white bg-slate-50 dark:bg-[#0f191f] focus:bg-white dark:focus:bg-[#0a1216] outline-none transition-all m-0`}
+                                placeholder={placeholder}
+                                value={formData[name]}
+                                onChange={handleInputChange}
+                                style={{boxSizing: 'border-box'}}
+                            />
+                        </div>
+                    </div>
+                );
+            };
+
+            const renderSelect = (label, name, icon, options, required) => {
+                const isReq = required !== false;
+                return (
+                    <div style={{marginBottom: '16px'}}>
+                        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">{label}</label>
+                        <div className="relative">
+                            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <Icon name={icon} className="h-5 w-5 text-slate-400" />
+                            </div>
+                            <select
+                                name={name}
+                                required={isReq}
+                                className={`block w-full pl-10 pr-10 py-2.5 border border-slate-300 dark:border-[#1e333b] rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 sm:text-sm text-slate-900 dark:text-white bg-slate-50 dark:bg-[#0f191f] focus:bg-white dark:focus:bg-[#0a1216] outline-none transition-all m-0 appearance-none`}
+                                value={formData[name]}
+                                onChange={handleInputChange}
+                                style={{boxSizing: 'border-box'}}
+                            >
+                                <option value="" disabled>Select...</option>
+                                {options.map(opt => <option key={opt} value={opt}>{opt}</option>)}
+                            </select>
+                            <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                                <Icon name="ChevronDown" className="h-4 w-4 text-slate-400" />
+                            </div>
+                        </div>
+                    </div>
+                );
+            };
+
+            let greetingLabel = "Let's get you started!";
+            if (formData && formData.fullName) {
+                greetingLabel = `Let's get you started, ${formData.fullName.split(' ')[0]}!`;
+            }
+
+            return (
+                <div style={{fontFamily: 'system-ui, sans-serif'}} className="w-full flex justify-center relative transition-all duration-300">
+                    <div className={`w-full ${view === 'onboarding' ? 'max-w-2xl' : 'max-w-md'} relative mx-auto transition-all duration-500`}>
+                        {/* Theme Toggle Button */}
+                        <button 
+                            onClick={toggleTheme}
+                            className="absolute -top-12 right-0 p-2 text-slate-500 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-white/10 rounded-full transition-colors"
+                            title="Toggle Theme"
+                        >
+                            {isDark ? <Icon name="Moon" className="w-5 h-5 text-[#00e5ff]" /> : <Icon name="Sun" className="w-5 h-5 text-amber-500" />}
+                        </button>
+
+                        <div className="w-full bg-white dark:bg-[#16262d] rounded-2xl shadow-xl overflow-hidden border border-slate-100 dark:border-[#1e333b] transition-all duration-500 relative">
+                            
+                            <div className="bg-brand-600 dark:bg-transparent px-6 py-8 text-center transition-colors relative">
+                                {view === 'signup' && (
+                                    <button 
+                                        type="button" 
+                                        onClick={() => {setView('login'); setErrorMsg('');}} 
+                                        className="absolute top-4 left-4 p-2 text-white/90 hover:text-white hover:bg-white/20 dark:text-slate-400 dark:hover:text-white dark:hover:bg-white/10 rounded-full transition-colors border-none bg-transparent cursor-pointer z-10 flex items-center justify-center"
+                                        title="Back to Login"
+                                    >
+                                        <Icon name="ArrowLeft" className="w-5 h-5" />
+                                    </button>
+                                )}
+                                {view === 'signup' ? (
+                                    <React.Fragment>
+                                        <h1 className="text-2xl font-bold text-white dark:text-transparent dark:bg-clip-text dark:bg-gradient-to-r dark:from-[#00e3ff] dark:to-[#4ba6ff] tracking-tight" style={{margin:0}}>Create Your Account</h1>
+                                        <p className="text-brand-100 dark:text-slate-400 mt-2 text-sm font-medium" style={{margin:0}}>Join CampusConnect and start your journey</p>
+                                    </React.Fragment>
+                                ) : (
+                                    <React.Fragment>
+                                        <h1 className="text-3xl font-bold text-white dark:text-transparent dark:bg-clip-text dark:bg-gradient-to-r dark:from-[#00e3ff] dark:to-[#4ba6ff] tracking-tight" style={{margin:0}}>CampusConnect<span className="text-xs align-super bg-gradient-to-r from-[#00e3ff] to-[#4ba6ff] text-white rounded-md px-1 ml-1" style={{WebkitTextFillColor: 'white'}}>AI</span></h1>
+                                        <p className="text-brand-100 dark:text-slate-400 mt-2 text-sm font-medium" style={{margin:0}}>
+                                            {view === 'login' ? "Welcome back! Let's get to work." : greetingLabel}
+                                        </p>
+                                    </React.Fragment>
+                                )}
+                            </div>
+
+                            {view !== 'onboarding' && (
+                                <div className="p-6 sm:p-8 text-slate-900 dark:text-white transition-colors duration-300">
+                            <div className={`flex p-1 rounded-lg mb-8 relative transition-colors ${isDark ? '' : 'bg-slate-100'}`} style={{backgroundColor: isDark ? '#0e1e24' : ''}}>
+                                {roles.map((r) => {
+                                    const isActive = role === r.id;
+                                    return (
+                                        <button
+                                            key={r.id}
+                                            type="button"
+                                            onClick={() => {setRole(r.id); setErrorMsg('');}}
+                                            className={`flex-1 flex flex-col items-center justify-center py-2 px-1 text-xs sm:text-sm font-medium rounded-md transition-all duration-200 z-10 ${
+                                                isActive 
+                                                    ? 'bg-white dark:bg-[#1e333b] shadow-sm text-brand-600 dark:text-[#00e3ff]' 
+                                                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-200/50 dark:hover:bg-[#1e333b]/50'
+                                            }`}
+                                            style={{border: 'none'}}
+                                        >
+                                            <Icon name={r.icon} className={`w-4 h-4 sm:w-5 sm:h-5 mb-1 ${isDark ? 'text-[#00e3ff]' : (isActive ? 'text-brand-600' : 'text-slate-500')}`} />
+                                            <span>{r.label}</span>
+                                        </button>
+                                    );
+                                })}
+                            </div>
+
+                            {errorMsg && <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 text-sm rounded-lg text-center">{errorMsg}</div>}
+
+                            {view === 'signup' && role === 'admin' ? (
+                                <div className="text-center py-8">
+                                    <Icon name="ShieldAlert" className="mx-auto h-12 w-12 text-slate-400 dark:text-slate-500 mb-4" />
+                                    <h3 className="text-lg font-medium text-slate-900 dark:text-white">Registration Restricted</h3>
+                                    <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+                                        Admin accounts are created by system administrator. Please contact your system admin for access.
+                                    </p>
+                                </div>
+                            ) : (
+                                <form onSubmit={handleSubmit} className="space-y-4 text-left">
+                                    {view === 'login' && (
+                                        <React.Fragment>
+                                            {renderInput(role === 'student' ? 'USN or Email' : 'Email Address', 'email', 'text', 'User', role === 'student' ? '1DS20CS001 or student@college.edu' : 'name@example.com')}
+                                            {renderInput('Password', 'password', 'password', 'Lock', '••••••••')}
+                                        </React.Fragment>
+                                    )}
+
+                                    {view === 'signup' && role === 'student' && (
+                                        <React.Fragment>
+                                            {renderInput('Full Name', 'fullName', 'text', 'User', 'John Doe')}
+                                            <div className="grid grid-cols-2 gap-4">
+                                                {renderInput('USN', 'usn', 'text', 'Hash', '1DS20CS001')}
+                                                {renderInput('College Email', 'email', 'email', 'Mail', 'student@college.edu')}
+                                            </div>
+                                            <div className="grid grid-cols-2 gap-4">
+                                                {renderInput('Department', 'department', 'text', 'BookOpen', 'Computer Science')}
+                                                {renderSelect('Year', 'year', 'Calendar', ['1st Year', '2nd Year', '3rd Year', '4th Year'])}
+                                            </div>
+                                            <div className="grid grid-cols-2 gap-4">
+                                                {renderInput('Password', 'password', 'password', 'Lock', '••••••••')}
+                                                {renderInput('Confirm Password', 'confirmPassword', 'password', 'ShieldCheck', '••••••••')}
+                                            </div>
+                                        </React.Fragment>
+                                    )}
+
+                                    {view === 'signup' && role === 'alumni' && (
+                                        <React.Fragment>
+                                            {renderInput('Full Name', 'fullName', 'text', 'User', 'Jane Doe')}
+                                            {renderInput('Email Address', 'email', 'email', 'Mail', 'alumni@example.com')}
+                                            <div className="grid grid-cols-2 gap-4">
+                                                {renderInput('Graduation Year', 'graduationYear', 'number', 'Calendar', '2021')}
+                                                {renderInput('Company / Role', 'company', 'text', 'Briefcase', 'Software Engineer')}
+                                            </div>
+                                            {renderInput('Skills (Optional)', 'skills', 'text', 'Star', 'React, Node.js, AI', false)}
+                                            <div className="grid grid-cols-2 gap-4">
+                                                {renderInput('Password', 'password', 'password', 'Lock', '••••••••')}
+                                                {renderInput('Confirm Password', 'confirmPassword', 'password', 'ShieldCheck', '••••••••')}
+                                            </div>
+                                        </React.Fragment>
+                                    )}
+
+                                    <button
+                                        type="submit"
+                                        disabled={isAuthenticating}
+                                        className={`w-full flex justify-center py-2.5 px-4 rounded-lg text-sm font-bold text-white transition-all mt-6 ${isAuthenticating ? 'bg-brand-400 dark:opacity-50' : 'bg-brand-600 dark:bg-gradient-to-r dark:from-[#00e3ff] dark:to-[#4ba6ff] dark:shadow-[0_0_15px_rgba(0,227,255,0.3)] hover:bg-brand-700 dark:hover:from-[#00c5df] dark:hover:to-[#388ce0]'}`}
+                                        style={{border: 'none'}}
+                                    >
+                                        {isAuthenticating ? 'Authenticating...' : (view === 'login' ? 'Secure Login' : 'Create Account')}
+                                    </button>
+                                </form>
+                            )}
+                            
+                            <div className="mt-6 text-center text-sm">
+                                {view === 'login' ? (
+                                    <p className="text-slate-500 dark:text-slate-400">
+                                        New to CampusConnect?{' '}
+                                        <button type="button" onClick={() => {setView('signup'); setErrorMsg('');}} className="font-medium text-brand-600 dark:text-[#00e3ff] hover:underline bg-transparent border-none p-0 cursor-pointer">
+                                            Create Account
+                                        </button>
+                                    </p>
+                                ) : (
+                                    <p className="text-slate-500 dark:text-slate-400">
+                                        Already have an account?{' '}
+                                        <button type="button" onClick={() => {setView('login'); setErrorMsg('');}} className="font-medium text-brand-600 dark:text-[#00e3ff] hover:underline bg-transparent border-none p-0 cursor-pointer">
+                                            Sign In
+                                        </button>
+                                    </p>
+                                )}
+                            </div>
+                        </div>
+                        )}
+
+                        {view === 'onboarding' && (
+                            <div className="p-6 sm:p-10 text-slate-900 dark:text-white transition-colors duration-300">
+                                <div className="text-center mb-8">
+                                    <h2 className="text-2xl sm:text-3xl font-bold dark:text-white mb-3">Welcome to CampusConnect</h2>
+                                    <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 inline-block max-w-md">
+                                        Connect with students, seniors, alumni, and clubs. Discover opportunities and grow your network.
+                                    </p>
+                                </div>
+
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
+                                    <div className="bg-slate-50 dark:bg-[#0f191f] border border-slate-200 dark:border-[#1e333b] p-4 rounded-xl flex flex-col gap-2 transition-colors">
+                                        <div className="bg-brand-100 dark:bg-[#1e333b] text-brand-600 dark:text-[#00e3ff] p-2 rounded-lg self-start">
+                                            <Icon name="Users" className="w-5 h-5" />
+                                        </div>
+                                        <div>
+                                            <h4 className="text-sm font-bold dark:text-white mt-1">Networking</h4>
+                                            <p className="text-xs text-slate-500 dark:text-slate-400 leading-snug mt-1">Connect with seniors and alumni for guidance</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div className="bg-slate-50 dark:bg-[#0f191f] border border-slate-200 dark:border-[#1e333b] p-4 rounded-xl flex flex-col gap-2 transition-colors">
+                                        <div className="bg-brand-100 dark:bg-[#1e333b] text-brand-600 dark:text-[#00e3ff] p-2 rounded-lg self-start">
+                                            <Icon name="Compass" className="w-5 h-5" />
+                                        </div>
+                                        <div>
+                                            <h4 className="text-sm font-bold dark:text-white mt-1">Clubs</h4>
+                                            <p className="text-xs text-slate-500 dark:text-slate-400 leading-snug mt-1">Join and explore college clubs and events</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div className="bg-slate-50 dark:bg-[#0f191f] border border-slate-200 dark:border-[#1e333b] p-4 rounded-xl flex flex-col gap-2 transition-colors">
+                                        <div className="bg-brand-100 dark:bg-[#1e333b] text-brand-600 dark:text-[#00e3ff] p-2 rounded-lg self-start">
+                                            <Icon name="Briefcase" className="w-5 h-5" />
+                                        </div>
+                                        <div>
+                                            <h4 className="text-sm font-bold dark:text-white mt-1">Opportunities</h4>
+                                            <p className="text-xs text-slate-500 dark:text-slate-400 leading-snug mt-1">Find internships, jobs, and hackathons</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div className="bg-slate-50 dark:bg-[#0f191f] border border-slate-200 dark:border-[#1e333b] p-4 rounded-xl flex flex-col gap-2 transition-colors">
+                                        <div className="bg-brand-100 dark:bg-[#1e333b] text-brand-600 dark:text-[#00e3ff] p-2 rounded-lg self-start">
+                                            <Icon name="Target" className="w-5 h-5" />
+                                        </div>
+                                        <div>
+                                            <h4 className="text-sm font-bold dark:text-white mt-1">Mentorship</h4>
+                                            <p className="text-xs text-slate-500 dark:text-slate-400 leading-snug mt-1">Get personalized guidance based on interests</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="space-y-4 mb-8">
+                                    <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-3 text-left">Quick Actions</h3>
+                                    
+                                    <button onClick={transitionToDashboard} className="w-full flex items-center justify-between p-4 bg-white dark:bg-[#16262d] border border-slate-200 dark:border-[#1e333b] rounded-xl hover:border-brand-500 dark:hover:border-[#00e3ff] hover:bg-slate-50 dark:hover:bg-[#1e333b]/50 transition-all dark:text-white cursor-pointer text-left group shadow-sm">
+                                        <div className="flex items-center gap-4">
+                                            <div className="p-3 rounded-full bg-slate-100 dark:bg-[#0f191f] group-hover:bg-brand-50 dark:group-hover:bg-[#0a1216] transition-colors">
+                                                <Icon name="UserCircle" className="w-6 h-6 text-brand-500 dark:text-[#00e3ff]" />
+                                            </div>
+                                            <div>
+                                                <h4 className="text-sm font-bold dark:text-white">Complete Your Profile</h4>
+                                                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{role === 'alumni' ? "Update your current company and role." : "Add your skills and bio to stand out."}</p>
+                                            </div>
+                                        </div>
+                                        <div className="flex items-center gap-3">
+                                            <span className="text-xs font-bold text-amber-500 bg-amber-100 dark:bg-amber-900/30 px-2 py-1 rounded-md">20%</span>
+                                            <Icon name="ChevronRight" className="w-5 h-5 text-slate-400 group-hover:text-brand-500 dark:group-hover:text-[#00e3ff] transition-colors" />
+                                        </div>
+                                    </button>
+                                    
+                                    <button onClick={transitionToDashboard} className="w-full flex items-center justify-between p-4 bg-white dark:bg-[#16262d] border border-slate-200 dark:border-[#1e333b] rounded-xl hover:border-brand-500 dark:hover:border-[#00e3ff] hover:bg-slate-50 dark:hover:bg-[#1e333b]/50 transition-all dark:text-white cursor-pointer text-left group shadow-sm">
+                                        <div className="flex items-center gap-4">
+                                            <div className="p-3 rounded-full bg-slate-100 dark:bg-[#0f191f] group-hover:bg-brand-50 dark:group-hover:bg-[#0a1216] transition-colors">
+                                                <Icon name={role === 'alumni' ? "Target" : "LayoutGrid"} className="w-6 h-6 text-brand-500 dark:text-[#00e3ff]" />
+                                            </div>
+                                            <div>
+                                                <h4 className="text-sm font-bold dark:text-white">{role === 'alumni' ? "Mentorship" : "Explore Feed"}</h4>
+                                                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{role === 'alumni' ? "Guide students in their career paths." : "See what's happening on campus."}</p>
+                                            </div>
+                                        </div>
+                                        <Icon name="ChevronRight" className="w-5 h-5 text-slate-400 group-hover:text-brand-500 dark:group-hover:text-[#00e3ff] transition-colors" />
+                                    </button>
+                                    
+                                    <button onClick={transitionToDashboard} className="w-full flex items-center justify-between p-4 bg-white dark:bg-[#16262d] border border-slate-200 dark:border-[#1e333b] rounded-xl hover:border-brand-500 dark:hover:border-[#00e3ff] hover:bg-slate-50 dark:hover:bg-[#1e333b]/50 transition-all dark:text-white cursor-pointer text-left group shadow-sm">
+                                        <div className="flex items-center gap-4">
+                                            <div className="p-3 rounded-full bg-slate-100 dark:bg-[#0f191f] group-hover:bg-brand-50 dark:group-hover:bg-[#0a1216] transition-colors">
+                                                <Icon name={role === 'alumni' ? "Briefcase" : "Users"} className="w-6 h-6 text-brand-500 dark:text-[#00e3ff]" />
+                                            </div>
+                                            <div>
+                                                <h4 className="text-sm font-bold dark:text-white">{role === 'alumni' ? "Discover Opportunities" : "Find Mentors"}</h4>
+                                                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{role === 'alumni' ? "Find or post job openings." : "Connect with seniors for guidance."}</p>
+                                            </div>
+                                        </div>
+                                        <Icon name="ChevronRight" className="w-5 h-5 text-slate-400 group-hover:text-brand-500 dark:group-hover:text-[#00e3ff] transition-colors" />
+                                    </button>
+                                </div>
+
+                                <button
+                                    onClick={transitionToDashboard}
+                                    className="w-full flex justify-center py-3 px-4 rounded-lg text-sm font-bold text-white transition-all bg-brand-600 dark:bg-gradient-to-r dark:from-[#00e3ff] dark:to-[#4ba6ff] dark:shadow-[0_0_15px_rgba(0,227,255,0.3)] hover:bg-brand-700 dark:hover:from-[#00c5df] dark:hover:to-[#388ce0]"
+                                    style={{border: 'none'}}
+                                >
+                                    Go to Dashboard <Icon name="ArrowRight" className="w-4 h-4 ml-2" />
+                                </button>
+                                
+                                <div className="mt-5 text-center">
+                                    <button onClick={transitionToDashboard} className="text-sm font-medium text-slate-500 dark:text-slate-400 hover:underline hover:text-slate-700 dark:hover:text-white bg-transparent border-none p-0 cursor-pointer">
+                                        Skip for now
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            </div>
+        );
+    };
+
+        const root = ReactDOM.createRoot(document.getElementById('react-login-root'));
+        root.render(<CampusConnectLogin />);
+    </script>
+
+    <!-- Global Loader Overlay -->
+    <div id="global-loader" class="fixed inset-0 bg-white/60 dark:bg-[#0e1e24]/60 backdrop-blur-sm z-[100] flex items-center justify-center opacity-0 pointer-events-none transition-all duration-300">
+        <div class="p-5 rounded-2xl bg-white dark:bg-[#16262d] shadow-2xl border border-slate-100 dark:border-[#1e333b] flex flex-col items-center transform scale-95 transition-transform duration-300" id="global-loader-box">
+            <div class="w-10 h-10 border-4 border-brand-200 dark:border-[#1e333b] border-t-brand-500 dark:border-t-[#00e3ff] rounded-full animate-spin"></div>
+            <p class="mt-4 text-xs font-bold text-slate-500 dark:text-slate-400">Loading...</p>
+        </div>
+    </div>
+
+    <!-- Global Toast Container -->
+    <div id="toast-container" class="fixed bottom-6 right-6 z-[150] flex flex-col gap-3"></div>
+    <!-- Alumni Message Modal -->
+    <div id="alumni-message-modal" class="fixed inset-0 bg-[#0e1e24]/80 backdrop-blur-md z-[200] flex items-center justify-center opacity-0 pointer-events-none transition-all duration-300">
+        <div class="glass-panel w-full max-w-md bg-white dark:bg-[#16262d] rounded-[24px] overflow-hidden border border-slate-100 dark:border-[#1e333b] shadow-2xl transform scale-95 transition-transform duration-300 flex flex-col h-[500px]">
+            <div class="p-4 border-b border-slate-100 dark:border-[#1e333b] flex justify-between items-center bg-slate-50 dark:bg-[#0f191f]">
+                <div class="flex items-center gap-3">
+                    <img id="msg-modal-img" src="https://i.pravatar.cc/150?img=33" class="w-10 h-10 rounded-full" alt="Profile"/>
+                    <div>
+                        <h4 id="msg-modal-name" class="font-bold text-slate-800 dark:text-white text-sm">Sarah Jenkins</h4>
+                        <p class="text-xs text-brand-500 m-0">Online</p>
+                    </div>
+                </div>
+                <button class="modal-close p-2 text-slate-400 hover:text-slate-600 dark:hover:text-white border-none bg-transparent cursor-pointer rounded-full transition-colors"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div id="msg-modal-chat" class="flex-1 p-4 overflow-y-auto space-y-4 flex flex-col">
+                <div class="text-center text-xs text-slate-400 my-2">Today</div>
+                <div class="flex gap-3 max-w-[85%]">
+                    <div class="bg-slate-100 dark:bg-[#1e333b] text-slate-700 dark:text-slate-300 rounded-2xl rounded-tl-sm p-3 text-sm">
+                        Hi! Thanks for reaching out. How can I help you?
+                    </div>
+                </div>
+            </div>
+            <div class="p-4 border-t border-slate-100 dark:border-[#1e333b] bg-white dark:bg-[#16262d]">
+                <div class="flex items-center gap-2 bg-slate-50 dark:bg-[#0f191f] rounded-xl p-1 border border-slate-200 dark:border-[#1e333b] focus-within:border-brand-500 transition-colors">
+                    <input type="text" id="msg-modal-input" class="flex-1 bg-transparent border-none outline-none px-3 text-sm dark:text-white" placeholder="Type a message..." />
+                    <button id="msg-modal-send" class="p-2 rounded-lg bg-brand-600 text-white border-none cursor-pointer hover:bg-brand-700 transition-colors"><i data-lucide="send" class="w-4 h-4"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alumni Schedule Modal -->
+    <div id="alumni-schedule-modal" class="fixed inset-0 bg-[#0e1e24]/80 backdrop-blur-md z-[200] flex items-center justify-center opacity-0 pointer-events-none transition-all duration-300">
+        <div class="glass-panel w-full max-w-sm bg-white dark:bg-[#16262d] rounded-[24px] p-6 border border-slate-100 dark:border-[#1e333b] shadow-2xl transform scale-95 transition-transform duration-300 flex flex-col items-center">
+            <button class="modal-close absolute top-4 right-4 p-2 text-slate-400 hover:text-slate-600 dark:hover:text-white border-none bg-transparent cursor-pointer rounded-full transition-colors"><i data-lucide="x" class="w-5 h-5"></i></button>
+            <div class="w-14 h-14 rounded-full bg-brand-50 dark:bg-brand-900/20 text-brand-600 dark:text-[#00e3ff] flex items-center justify-center mb-4 mt-2">
+                <i data-lucide="calendar" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-800 dark:text-white m-0 text-center">Schedule Chat</h3>
+            <p class="text-sm text-slate-500 text-center mt-2 mb-6">Pick a convenient time to meet.</p>
+            
+            <div class="w-full space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Date & Time</label>
+                    <input type="datetime-local" id="schedule-modal-date" class="w-full bg-slate-50 dark:bg-[#0f191f] border border-slate-200 dark:border-[#1e333b] text-sm rounded-lg px-3 py-2.5 outline-none focus:border-brand-500 transition-colors dark:text-white cursor-pointer" style="color-scheme: dark;" />
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Topic</label>
+                    <input type="text" id="schedule-modal-topic" placeholder="e.g. Resume Feedback" class="w-full bg-slate-50 dark:bg-[#0f191f] border border-slate-200 dark:border-[#1e333b] text-sm rounded-lg px-3 py-2.5 outline-none focus:border-brand-500 transition-colors dark:text-white" />
+                </div>
+                <button id="btn-confirm-schedule" class="w-full mt-4 py-3 text-sm font-semibold bg-brand-600 hover:bg-brand-700 text-white rounded-xl transition-colors border-none cursor-pointer shadow-sm flex justify-center items-center gap-2">
+                    <i data-lucide="check" class="w-4 h-4"></i> Confirm Schedule
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alumni Profile Modal -->
+    <div id="alumni-profile-modal" class="fixed inset-0 bg-[#0e1e24]/80 backdrop-blur-md z-[200] flex items-center justify-center opacity-0 pointer-events-none transition-all duration-300">
+        <div class="glass-panel w-full max-w-md bg-white dark:bg-[#16262d] rounded-[24px] overflow-hidden border border-slate-100 dark:border-[#1e333b] shadow-2xl transform scale-95 transition-transform duration-300">
+            <div class="h-24 w-full bg-gradient-to-r from-[#60a5fa] to-[#6366f1] relative">
+                <button class="modal-close absolute top-4 right-4 p-2 text-white/80 hover:text-white bg-black/20 hover:bg-black/40 backdrop-blur-sm border-none cursor-pointer border-none rounded-full transition-all"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="px-6 pb-6 relative text-center">
+                <div class="absolute -top-12 left-1/2 transform -translate-x-1/2">
+                    <div id="profile-modal-avatar" class="w-20 h-20 rounded-[18px] bg-gradient-to-br from-[#8b5cf6] to-[#d946ef] flex items-center justify-center border-4 border-white dark:border-[#16262d] shadow-sm overflow-hidden">
+                        <span class="text-2xl font-bold text-white uppercase" id="profile-modal-initials">XX</span>
+                    </div>
+                </div>
+                
+                <div class="pt-10">
+                    <h2 class="text-xl font-[800] text-slate-800 dark:text-white mb-1" id="profile-modal-name">Name</h2>
+                    <p class="text-slate-500 dark:text-slate-400 font-medium text-[14px] mb-4" id="profile-modal-role">Role at Company</p>
+                    <p class="text-slate-600 dark:text-slate-300 text-[14px] leading-relaxed mb-6">
+                        An experienced professional passionate about technology, coaching current students, and collaborating on engaging new projects.
+                    </p>
+                    
+                    <div class="mb-6">
+                        <h4 class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2 text-left">Top Skills</h4>
+                        <div class="flex flex-wrap gap-2" id="profile-modal-skills">
+                            <!-- Skills injected here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Club Detailed View Modal -->
+    <div id="club-detail-modal" class="fixed inset-0 bg-[#0e1e24]/80 backdrop-blur-md z-[200] flex items-center justify-center opacity-0 pointer-events-none transition-all duration-300">
+        <div class="glass-panel w-full max-w-lg bg-white dark:bg-[#16262d] rounded-[24px] overflow-hidden border border-slate-100 dark:border-[#1e333b] shadow-2xl transform scale-95 transition-transform duration-300 flex flex-col max-h-[90vh]">
+            <div class="p-6 border-b border-slate-100 dark:border-[#1e333b] bg-slate-50 dark:bg-[#0f191f] flex justify-between items-start">
+                <div>
+                    <span id="club-modal-domain" class="text-[10px] font-bold px-2 py-1 bg-brand-100 text-brand-600 dark:bg-[#0f191f] dark:text-[#00e3ff] rounded-md border border-brand-200 dark:border-[#1e333b] uppercase tracking-wider mb-2 inline-block">Domain</span>
+                    <h2 id="club-modal-name" class="text-2xl font-[800] text-slate-800 dark:text-white mb-1">Club Name</h2>
+                    <p class="text-xs text-slate-500 m-0 flex items-center gap-1"><i data-lucide="users" class="w-3.5 h-3.5"></i> <span id="club-modal-members">0</span> members</p>
+                </div>
+                <button class="modal-close p-2 text-slate-400 hover:text-slate-600 dark:hover:text-white border-none bg-transparent cursor-pointer rounded-full transition-colors"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            
+            <div class="p-6 overflow-y-auto space-y-6">
+                <div>
+                    <h4 class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">About Us</h4>
+                    <p id="club-modal-desc" class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed m-0">Description goes here.</p>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-slate-50 dark:bg-[#0f191f] rounded-xl p-4 border border-slate-100 dark:border-[#1e333b]">
+                        <h4 class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2 flex items-center gap-1.5"><i data-lucide="user" class="w-3.5 h-3.5"></i> Coordinator</h4>
+                        <p id="club-modal-head" class="text-sm font-semibold text-slate-800 dark:text-white m-0">Name</p>
+                        <p id="club-modal-contact" class="text-xs text-brand-600 dark:text-[#00e3ff] m-0 mt-1">contact@email</p>
+                    </div>
+                    <div class="bg-slate-50 dark:bg-[#0f191f] rounded-xl p-4 border border-slate-100 dark:border-[#1e333b]">
+                        <h4 class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2 flex items-center gap-1.5"><i data-lucide="calendar" class="w-3.5 h-3.5"></i> Events</h4>
+                        <ul id="club-modal-events" class="text-xs text-slate-600 dark:text-slate-300 m-0 pl-4 space-y-1">
+                            <!-- events -->
+                        </ul>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-3">Recent Members</h4>
+                    <div class="flex -space-x-3 overflow-hidden">
+                        <img class="inline-block h-10 w-10 rounded-full border-2 border-white dark:border-[#16262d]" src="https://i.pravatar.cc/150?img=1" alt=""/>
+                        <img class="inline-block h-10 w-10 rounded-full border-2 border-white dark:border-[#16262d]" src="https://i.pravatar.cc/150?img=2" alt=""/>
+                        <img class="inline-block h-10 w-10 rounded-full border-2 border-white dark:border-[#16262d]" src="https://i.pravatar.cc/150?img=3" alt=""/>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-6 border-t border-slate-100 dark:border-[#1e333b] bg-slate-50 dark:bg-[#0f191f] flex gap-3">
+                <button class="modal-close flex-1 py-3 text-sm font-semibold bg-slate-200 hover:bg-slate-300 dark:bg-[#1e333b] dark:text-white dark:hover:bg-slate-700 text-slate-700 rounded-xl transition-colors border-none cursor-pointer">Close</button>
+                <button id="club-modal-action-btn" class="flex-1 py-3 text-sm font-semibold bg-brand-600 hover:bg-brand-700 text-white rounded-xl transition-colors border-none cursor-pointer shadow-sm">Join Club</button>
+            </div>
+        </div>
+    <!-- Edit Profile Modal -->
+    <div id="edit-profile-modal" class="fixed inset-0 bg-[#0e1e24]/80 backdrop-blur-md z-[9999] flex items-start justify-center overflow-y-auto p-4 opacity-0 pointer-events-none transition-all duration-300">
+        <div class="glass-panel w-full max-w-md bg-white dark:bg-[#16262d] rounded-[24px] p-6 sm:p-8 border border-slate-100 dark:border-[#1e333b] shadow-2xl transform scale-95 transition-transform duration-300 flex flex-col items-center my-10 mx-auto">
+            <button class="modal-close absolute top-4 right-4 p-2 text-slate-400 hover:text-slate-600 dark:hover:text-white border-none bg-transparent cursor-pointer rounded-full transition-colors"><i data-lucide="x" class="w-5 h-5"></i></button>
+            <div class="w-14 h-14 rounded-full bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 flex items-center justify-center mb-4 mt-2">
+                <i data-lucide="user" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-800 dark:text-white m-0 text-center">Edit Profile</h3>
+            
+            <div class="w-full space-y-4 mt-6 text-left">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Name</label>
+                    <input type="text" id="edit-profile-name" class="w-full bg-slate-50 dark:bg-[#0f191f] border border-slate-200 dark:border-[#1e333b] text-sm rounded-lg px-3 py-2.5 outline-none focus:border-brand-500 transition-colors dark:text-white" />
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Title/Role</label>
+                    <input type="text" id="edit-profile-title" class="w-full bg-slate-50 dark:bg-[#0f191f] border border-slate-200 dark:border-[#1e333b] text-sm rounded-lg px-3 py-2.5 outline-none focus:border-brand-500 transition-colors dark:text-white" />
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Bio</label>
+                    <textarea id="edit-profile-bio" rows="3" class="w-full bg-slate-50 dark:bg-[#0f191f] border border-slate-200 dark:border-[#1e333b] text-sm rounded-lg px-3 py-2.5 outline-none focus:border-brand-500 transition-colors dark:text-white resize-none"></textarea>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Location</label>
+                        <input type="text" id="edit-profile-location" class="w-full bg-slate-50 dark:bg-[#0f191f] border border-slate-200 dark:border-[#1e333b] text-sm rounded-lg px-3 py-2.5 outline-none focus:border-brand-500 transition-colors dark:text-white" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Website URL</label>
+                        <input type="text" id="edit-profile-website" class="w-full bg-slate-50 dark:bg-[#0f191f] border border-slate-200 dark:border-[#1e333b] text-sm rounded-lg px-3 py-2.5 outline-none focus:border-brand-500 transition-colors dark:text-white" />
+                    </div>
+                </div>
+                <button id="btn-save-profile" class="w-full mt-2 py-3 text-sm font-semibold bg-[#8b5cf6] hover:bg-[#7c3aed] text-white rounded-xl transition-colors border-none cursor-pointer shadow-sm flex justify-center items-center gap-2">
+                    <i data-lucide="check" class="w-4 h-4"></i> Save Changes
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Project Modal -->
+    <div id="add-project-modal" class="fixed inset-0 bg-[#0e1e24]/80 backdrop-blur-md z-[9999] flex items-start justify-center overflow-y-auto p-4 opacity-0 pointer-events-none transition-all duration-300">
+        <div class="glass-panel w-full max-w-md bg-white dark:bg-[#16262d] rounded-[24px] p-6 sm:p-8 border border-slate-100 dark:border-[#1e333b] shadow-2xl transform scale-95 transition-transform duration-300 flex flex-col items-center my-10 mx-auto">
+            <button class="modal-close absolute top-4 right-4 p-2 text-slate-400 hover:text-slate-600 dark:hover:text-white border-none bg-transparent cursor-pointer rounded-full transition-colors"><i data-lucide="x" class="w-5 h-5"></i></button>
+            <div class="w-14 h-14 rounded-full bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-[#a855f7] flex items-center justify-center mb-4 mt-2">
+                <i data-lucide="briefcase" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-800 dark:text-white m-0 text-center">Add Project</h3>
+            
+            <div class="w-full space-y-4 mt-6 text-left">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Project Title</label>
+                    <input type="text" id="add-proj-title" class="w-full bg-slate-50 dark:bg-[#0f191f] border border-slate-200 dark:border-[#1e333b] text-sm rounded-lg px-3 py-2.5 outline-none focus:border-brand-500 transition-colors dark:text-white" />
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Description</label>
+                    <textarea id="add-proj-desc" rows="3" class="w-full bg-slate-50 dark:bg-[#0f191f] border border-slate-200 dark:border-[#1e333b] text-sm rounded-lg px-3 py-2.5 outline-none focus:border-brand-500 transition-colors dark:text-white resize-none"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Tech Stack (comma separated)</label>
+                    <input type="text" id="add-proj-stack" placeholder="e.g. React, Node.js, MongoDB" class="w-full bg-slate-50 dark:bg-[#0f191f] border border-slate-200 dark:border-[#1e333b] text-sm rounded-lg px-3 py-2.5 outline-none focus:border-brand-500 transition-colors dark:text-white" />
+                </div>
+                <button id="btn-save-project" class="w-full mt-2 py-3 text-sm font-semibold bg-[#a855f7] hover:bg-[#9333ea] text-white rounded-xl transition-colors border-none cursor-pointer shadow-sm flex justify-center items-center gap-2">
+                    <i data-lucide="plus" class="w-4 h-4"></i> Create Project
+                </button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
